@@ -1,14 +1,16 @@
 <script setup>
 import { onMounted } from 'vue';
+import { useAuthStore } from '@/stores/auth';
 import { usePondStore } from '@/stores/pond';
 import AppSidebar from './AppSidebar.vue';
 import AppTopBar from './AppTopBar.vue';
 import AppBottomNav from './AppBottomNav.vue';
 
+const auth = useAuthStore();
 const pondStore = usePondStore();
 
 onMounted(() => {
-  if (!pondStore.ponds.length && !pondStore.loadingPonds) {
+  if (auth.isAuthenticated && !pondStore.ponds.length && !pondStore.loadingPonds) {
     pondStore.fetchPonds().catch(() => {});
   }
 });

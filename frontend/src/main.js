@@ -20,7 +20,12 @@ app.use(router);
 setUnauthorizedHandler(() => {
   const auth = useAuthStore(pinia);
   auth.clearSession();
-  if (router.currentRoute.value.path !== '/login') {
+  const currentRoute = router.currentRoute.value;
+  if (
+    !currentRoute.meta?.guestOnly &&
+    currentRoute.path !== '/login' &&
+    currentRoute.path !== '/auth/callback'
+  ) {
     router.replace({ path: '/login', query: { expired: '1' } });
   }
 });

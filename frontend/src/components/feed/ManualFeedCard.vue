@@ -195,7 +195,7 @@ function confirmFeed() {
           step="1"
           :disabled="commandPending"
           aria-label="Slider durasi pakan"
-          class="flex-1 h-2 bg-surface-container-highest rounded-lg appearance-none cursor-pointer accent-primary disabled:opacity-50"
+          class="flex-1 min-w-0 h-2 bg-surface-container-highest rounded-lg appearance-none cursor-pointer accent-primary disabled:opacity-50"
         />
         <input
           :id="`manual-feed-dur-${pond.id}`"

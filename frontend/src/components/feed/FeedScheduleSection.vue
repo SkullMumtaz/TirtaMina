@@ -363,7 +363,7 @@ async function confirmDelete() {
               :max="maxDuration"
               step="1"
               aria-label="Slider durasi jadwal pakan"
-              class="flex-1 h-2 bg-surface-container-highest rounded-lg appearance-none cursor-pointer accent-primary"
+              class="flex-1 min-w-0 h-2 bg-surface-container-highest rounded-lg appearance-none cursor-pointer accent-primary"
             />
             <input
               id="sched-duration"

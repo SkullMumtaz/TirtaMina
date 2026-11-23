@@ -22,7 +22,7 @@ function retryLoad(ws) {
 </script>
 
 <template>
-  <div class="space-y-5 md:space-y-6">
+  <div class="space-y-5 md:space-y-6 min-w-0">
     <!-- Top pond load error -->
     <ErrorState
       v-if="workspace.pondStore.error && !workspace.pondStore.ponds.length && !workspace.pondStore.loadingPonds"
@@ -42,7 +42,7 @@ function retryLoad(ws) {
     <!-- Initial loading skeleton -->
     <template v-else-if="workspace.isInitialLoading.value">
       <div class="space-y-4">
-        <div class="grid grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div
             v-for="n in 3"
             :key="n"

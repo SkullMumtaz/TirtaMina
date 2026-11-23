@@ -11,8 +11,8 @@ defineProps({
 </script>
 
 <template>
-  <div class="grid grid-cols-3 gap-2 md:gap-3">
-    <div class="bg-surface-container-lowest rounded-lg p-3 border border-secondary-fixed-dim/25 shadow-soft">
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 md:gap-3">
+    <div class="bg-surface-container-lowest rounded-lg p-3 border border-secondary-fixed-dim/25 shadow-soft min-w-0">
       <div class="flex items-center justify-between gap-1 text-on-surface-variant">
         <span class="text-label-sm font-semibold truncate">Suhu Air</span>
         <AppIcon name="device_thermostat" :size="16" class="text-secondary shrink-0" />
@@ -28,7 +28,7 @@ defineProps({
       </div>
     </div>
 
-    <div class="bg-surface-container-lowest rounded-lg p-3 border border-secondary-fixed-dim/25 shadow-soft">
+    <div class="bg-surface-container-lowest rounded-lg p-3 border border-secondary-fixed-dim/25 shadow-soft min-w-0">
       <div class="flex items-center justify-between gap-1 text-on-surface-variant">
         <span class="text-label-sm font-semibold truncate">pH Air</span>
         <AppIcon name="water_ph" :size="16" class="text-secondary shrink-0" />
@@ -44,7 +44,7 @@ defineProps({
       </div>
     </div>
 
-    <div class="bg-surface-container-lowest rounded-lg p-3 border border-secondary-fixed-dim/25 shadow-soft">
+    <div class="bg-surface-container-lowest rounded-lg p-3 border border-secondary-fixed-dim/25 shadow-soft min-w-0">
       <div class="flex items-center justify-between gap-1 text-on-surface-variant">
         <span class="text-label-sm font-semibold truncate">Tinggi Air</span>
         <AppIcon name="waves" :size="16" class="text-secondary shrink-0" />

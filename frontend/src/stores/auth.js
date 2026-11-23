@@ -1,6 +1,9 @@
 import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { getStoredToken, http, setStoredToken } from '@/api/http';
+import { usePondStore } from './pond';
+import { useAlertsStore } from './alerts';
+import { useCommandRunner } from '@/composables/useCommandRunner';
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref(null);
@@ -12,6 +15,12 @@ export const useAuthStore = defineStore('auth', () => {
   const isAdmin = computed(() => user.value?.role === 'admin');
   const googleRedirectUrl = `${http.baseUrl}/auth/google/redirect`;
 
+  function resetClientStores() {
+    usePondStore().reset();
+    useAlertsStore().reset();
+    useCommandRunner().clearForPond(null);
+  }
+
   async function login({ email, password }) {
     loading.value = true;
     try {
@@ -20,6 +29,7 @@ export const useAuthStore = defineStore('auth', () => {
         { email, password, device_name: 'tirta-mina-web' },
         { skipAuthRedirect: true },
       );
+      resetClientStores();
       token.value = data.token;
       user.value = data.user;
       hydrated.value = true;
@@ -38,6 +48,7 @@ export const useAuthStore = defineStore('auth', () => {
         { code, device_name: 'tirta-mina-web' },
         { skipAuthRedirect: true },
       );
+      resetClientStores();
       token.value = data.token;
       user.value = data.user;
       hydrated.value = true;
@@ -84,6 +95,7 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = null;
     hydrated.value = true;
     setStoredToken(null);
+    resetClientStores();
   }
 
   return {

@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { useAuthStore } from '../auth';
+import { usePondStore } from '../pond';
+import { useAlertsStore } from '../alerts';
 
 const mockHttp = vi.hoisted(() => ({
   post: vi.fn(),
@@ -76,5 +78,35 @@ describe('useAuthStore', () => {
     expect(auth.user).toBeNull();
     expect(auth.isAuthenticated).toBe(false);
     expect(mockSetStoredToken).toHaveBeenCalledWith(null);
+  });
+
+  it('resets pond and alert stores on logout and subsequent login (QA-02)', async () => {
+    const auth = useAuthStore();
+    const pondStore = usePondStore();
+    const alertsStore = useAlertsStore();
+
+    pondStore.ponds = [{ id: 1, name: 'Kolam Nila 1' }];
+    pondStore.selectPond(1);
+    pondStore.latest = { pond: { id: 1 } };
+    alertsStore.setUnreadCount(3);
+
+    mockHttp.post.mockResolvedValueOnce({ message: 'ok' });
+    await auth.logout();
+
+    expect(pondStore.ponds).toEqual([]);
+    expect(pondStore.selectedPondId).toBeNull();
+    expect(pondStore.latest).toBeNull();
+    expect(alertsStore.unreadCount).toBe(0);
+
+    pondStore.ponds = [{ id: 99, name: 'Stale' }];
+    alertsStore.setUnreadCount(4);
+    mockHttp.post.mockResolvedValueOnce({
+      token: 'new-token',
+      user: { id: 4, name: 'Op Zero', email: 'zero@tirtamina.local', role: 'operator' },
+    });
+
+    await auth.login({ email: 'zero@tirtamina.local', password: 'password1234' });
+    expect(pondStore.ponds).toEqual([]);
+    expect(alertsStore.unreadCount).toBe(0);
   });
 });

@@ -56,6 +56,10 @@ export const usePondStore = defineStore('pond', () => {
         if (!exists) {
           selectPond(ponds.value[0].id);
         }
+      } else {
+        selectedPondId.value = null;
+        latest.value = null;
+        writeSavedPondId(null);
       }
       return ponds.value;
     } catch (err) {
@@ -98,6 +102,16 @@ export const usePondStore = defineStore('pond', () => {
     }
   }
 
+  function reset() {
+    ponds.value = [];
+    selectedPondId.value = null;
+    latest.value = null;
+    loadingPonds.value = false;
+    loadingLatest.value = false;
+    error.value = null;
+    writeSavedPondId(null);
+  }
+
   return {
     ponds,
     selectedPondId,
@@ -110,5 +124,6 @@ export const usePondStore = defineStore('pond', () => {
     fetchPonds,
     fetchLatest,
     updatePondData,
+    reset,
   };
 });

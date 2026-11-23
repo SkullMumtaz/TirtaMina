@@ -12,9 +12,14 @@ export const useAlertsStore = defineStore('alerts', () => {
     unreadCount.value = Math.max(0, unreadCount.value - by);
   }
 
+  function reset() {
+    unreadCount.value = 0;
+  }
+
   return {
     unreadCount,
     setUnreadCount,
     decrementUnread,
+    reset,
   };
 });

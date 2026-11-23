@@ -79,4 +79,34 @@ describe('usePondStore', () => {
     expect(store.ponds[0].grams_per_second).toBe(12.5);
     expect(store.latest.pond.grams_per_second).toBe(12.5);
   });
+
+  it('clears selectedPondId, latest, and localStorage on reset and empty fetchPonds', async () => {
+    mockPondsApi.list.mockResolvedValueOnce({
+      data: [{ id: 7, name: 'Kolam Nila 1' }],
+    });
+    mockPondsApi.getLatest.mockResolvedValueOnce({
+      pond: { id: 7, name: 'Kolam Nila 1' },
+      unread_alerts_count: 2,
+    });
+
+    const store = usePondStore();
+    await store.fetchPonds();
+    await store.fetchLatest(7);
+    expect(store.selectedPondId).toBe(7);
+    expect(localStorage.getItem('tm_pond_id')).toBe('7');
+
+    store.reset();
+    expect(store.ponds).toEqual([]);
+    expect(store.selectedPondId).toBeNull();
+    expect(store.latest).toBeNull();
+    expect(localStorage.getItem('tm_pond_id')).toBeNull();
+
+    store.selectPond(7);
+    store.latest = { pond: { id: 7 } };
+    mockPondsApi.list.mockResolvedValueOnce({ data: [] });
+    await store.fetchPonds();
+    expect(store.selectedPondId).toBeNull();
+    expect(store.latest).toBeNull();
+    expect(localStorage.getItem('tm_pond_id')).toBeNull();
+  });
 });

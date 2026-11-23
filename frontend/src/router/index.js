@@ -69,13 +69,17 @@ const router = createRouter({
 
 router.beforeEach(async (to) => {
   const auth = useAuthStore();
+  const hadToken = Boolean(auth.token);
 
   if (auth.token && !auth.hydrated) {
     await auth.fetchMe();
   }
 
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
-    return { path: '/login', query: { redirect: to.fullPath } };
+    return {
+      path: '/login',
+      query: hadToken ? { expired: '1', redirect: to.fullPath } : { redirect: to.fullPath },
+    };
   }
 
   if (to.meta.guestOnly && auth.isAuthenticated) {

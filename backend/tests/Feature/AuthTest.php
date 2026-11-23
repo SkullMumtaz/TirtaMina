@@ -60,4 +60,35 @@ class AuthTest extends TestCase
     {
         $this->getJson('/api/v1/auth/me')->assertUnauthorized();
     }
+
+    public function test_sanctum_token_expires_after_24_hours(): void
+    {
+        $this->assertSame(1440, config('sanctum.expiration'));
+
+        $user = User::factory()->create([
+            'email' => 'expiring@tirtamina.local',
+            'password' => 'secret-pass',
+        ]);
+
+        $login = $this->postJson('/api/v1/auth/login', [
+            'email' => 'expiring@tirtamina.local',
+            'password' => 'secret-pass',
+        ])->assertOk();
+
+        $token = $login->json('token');
+
+        $this->travel(23)->hours();
+        $this->app['auth']->forgetGuards();
+
+        $this->withToken($token)
+            ->getJson('/api/v1/auth/me')
+            ->assertOk();
+
+        $this->travel(61)->minutes();
+        $this->app['auth']->forgetGuards();
+
+        $this->withToken($token)
+            ->getJson('/api/v1/auth/me')
+            ->assertUnauthorized();
+    }
 }

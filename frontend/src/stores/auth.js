@@ -67,7 +67,7 @@ export const useAuthStore = defineStore('auth', () => {
     }
 
     try {
-      const data = await http.get('/auth/me');
+      const data = await http.get('/auth/me', { skipAuthRedirect: true });
       user.value = data.user;
       return data.user;
     } catch {

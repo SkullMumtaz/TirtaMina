@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html class="light" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Tirta Mina - Kontrol &amp; Aktuator</title>
+
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "tertiary-fixed-dim": "#b4cbc7",
+            "on-secondary-container": "#20647e",
+            "on-primary-fixed-variant": "#01497f",
+            "secondary-fixed": "#bee9ff",
+            "on-surface-variant": "#42474f",
+            "primary-fixed-dim": "#a0c9ff",
+            "error": "#ba1a1a",
+            "on-surface": "#061d32",
+            "surface-variant": "#d1e4ff",
+            "on-secondary-fixed-variant": "#004d64",
+            "tertiary-container": "#556a67",
+            "secondary-fixed-dim": "#66A3BF",
+            "background": "#F2EFE7",
+            "surface-container-high": "#dbe9ff",
+            "surface-bright": "#F2EFE7",
+            "on-tertiary-fixed-variant": "#364b48",
+            "secondary-container": "#C8DFDB",
+            "tertiary-fixed": "#d0e7e3",
+            "tertiary": "#3d524f",
+            "outline-variant": "#c2c7d1",
+            "inverse-surface": "#1e3248",
+            "primary-fixed": "#d2e4ff",
+            "on-secondary": "#ffffff",
+            "error-container": "#ffdad6",
+            "outline": "#727781",
+            "on-background": "#061d32",
+            "on-primary-fixed": "#001c37",
+            "secondary": "#22657f",
+            "surface-container-highest": "#d1e4ff",
+            "on-error-container": "#93000a",
+            "on-primary-container": "#d5e5ff",
+            "on-tertiary-fixed": "#0a1f1d",
+            "primary-container": "#3368a0",
+            "primary": "#115086",
+            "surface-container-lowest": "#ffffff",
+            "surface-tint": "#2a6198",
+            "inverse-primary": "#a0c9ff",
+            "on-tertiary": "#ffffff",
+            "surface": "#F2EFE7",
+            "on-secondary-fixed": "#001f2a",
+            "on-error": "#ffffff",
+            "surface-dim": "#c7dcf8",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-container-low": "#eef4ff",
+            "surface-container": "#e5eeff",
+            "on-tertiary-container": "#d2e9e5",
+            "on-primary": "#ffffff"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "2xl": "1rem",
+            "3xl": "1.5rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "gutter": "1.25rem",
+            "gutter-desktop": "1.5rem",
+            "margin-desktop": "2rem",
+            "space-md": "1rem"
+          },
+          fontFamily: {
+            "headline-md": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "metric-stat": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "display-lg": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"]
+          },
+          fontSize: {
+            "headline-md": ["1.5rem", { lineHeight: "2rem", fontWeight: "600" }],
+            "body-sm": ["0.875rem", { lineHeight: "1.25rem", fontWeight: "400" }],
+            "metric-stat": ["2.25rem", { lineHeight: "2.5rem", fontWeight: "700" }],
+            "headline-sm": ["1.25rem", { lineHeight: "1.75rem", fontWeight: "600" }],
+            "label-md": ["0.75rem", { lineHeight: "1rem", fontWeight: "600" }],
+            "body-md": ["1rem", { lineHeight: "1.5rem", fontWeight: "400" }],
+            "headline-lg": ["2rem", { lineHeight: "2.5rem", fontWeight: "600" }],
+            "display-lg": ["3rem", { lineHeight: "3.5rem", fontWeight: "700" }],
+            "body-lg": ["1.125rem", { lineHeight: "1.75rem", fontWeight: "400" }],
+            "label-sm": ["0.6875rem", { lineHeight: "0.875rem", fontWeight: "500" }],
+            "label-lg": ["0.875rem", { lineHeight: "1.25rem", fontWeight: "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    /* Touch micro-state */
+    .touch-press:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex justify-center pb-24 selection:bg-secondary-fixed">
+
+<main class="w-full max-w-[420px] bg-surface min-h-screen flex flex-col relative overflow-x-hidden shadow-2xl">
+
+<header class="sticky top-0 z-40 bg-surface-container-lowest text-primary shadow-sm flex flex-col px-space-md pt-3 pb-2.5 transition-colors">
+<div class="flex justify-between items-center w-full">
+
+<div class="flex items-center space-x-1.5 cursor-pointer touch-press py-1 px-2 -ml-2 rounded-xl hover:bg-surface-container-low transition-colors duration-150">
+<div class="flex flex-col">
+<span class="text-label-sm font-label-sm text-secondary font-semibold tracking-wider">TIRTA MINA IOT</span>
+<div class="flex items-center gap-0.5">
+<h1 class="text-headline-sm font-headline-sm font-semibold text-on-surface">Kolam Nila</h1>
+<span class="material-symbols-outlined text-primary text-xl">arrow_drop_down</span>
+</div>
+</div>
+</div>
+
+<button aria-label="Notifikasi" class="relative w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-low text-primary active:scale-95 transition-all">
+<span class="material-symbols-outlined text-2xl">notifications</span>
+<span class="absolute top-2 right-2 w-4 h-4 bg-error text-white text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-surface-container-lowest">2</span>
+</button>
+</div>
+
+<div class="flex items-center justify-between mt-1 pt-1.5 border-t border-outline-variant/30">
+<div class="flex items-center space-x-1.5"><span class="inline-block w-2 h-2 rounded-full bg-[#2E8A74] animate-pulse"></span><span class="text-label-sm font-label-sm text-on-surface-variant font-medium">ESP32 DevKit</span><span class="text-label-sm font-label-sm text-outline">•</span><span class="text-label-sm font-label-sm text-[#2E8A74] font-semibold">WiFi Online</span></div>
+<span class="text-label-sm font-label-sm text-outline">Latensi: 42ms</span>
+</div>
+</header>
+
+<div class="flex-1 px-4 pt-3.5 space-y-4">
+
+<section class="bg-surface-container-lowest rounded-2xl p-3.5 shadow-sm border border-outline-variant/30">
+<div class="flex items-center justify-between mb-2">
+<span class="text-label-md font-label-md text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-base text-primary">smart_toy</span>
+            Mode Operasi Aktuator
+          </span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant text-label-sm font-label-sm font-semibold">
+            Auto Safeguard
+          </span>
+</div>
+
+<div class="grid grid-cols-2 p-1 bg-surface-container-low rounded-xl gap-1" id="modeSelector">
+<button class="py-2.5 px-3 rounded-lg text-label-lg font-label-lg transition-all duration-200 flex items-center justify-center gap-1.5 bg-primary-container text-white shadow-sm font-semibold" id="btnAutoMode" onclick="setMode('auto')">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">bolt</span>
+            Mode Otomatis
+          </button>
+<button class="py-2.5 px-3 rounded-lg text-label-lg font-label-lg transition-all duration-200 flex items-center justify-center gap-1.5 text-on-surface-variant hover:text-on-surface font-medium" id="btnManualMode" onclick="setMode('manual')">
+<span class="material-symbols-outlined text-lg">tune</span>
+            Mode Manual
+          </button>
+</div>
+<p class="mt-2.5 text-label-sm font-label-sm text-on-surface-variant flex items-start gap-1.5" id="modeDescription">
+<span class="material-symbols-outlined text-secondary text-sm shrink-0 mt-0.5">check_circle</span>
+<span>Otomasi Berjalan Berdasarkan Sensor Suhu &amp; pH. Logika ambang batas lokal MCU aktif.</span>
+</p>
+</section>
+
+<section>
+<div class="flex items-center justify-between mb-2 px-1">
+<span class="text-label-sm font-label-sm text-secondary font-bold uppercase tracking-wider">Telemetri Terkini Kolam A1</span>
+<span class="text-label-sm font-label-sm text-outline">Realtime (10 dtk)</span>
+</div>
+<div class="grid grid-cols-3 gap-2">
+
+<div class="bg-surface-container-lowest rounded-xl p-2.5 border border-outline-variant/30 flex flex-col shadow-sm">
+<div class="flex items-center justify-between text-outline">
+<span class="text-label-sm font-label-sm text-on-surface-variant font-medium">Suhu Air</span>
+<span class="material-symbols-outlined text-base text-secondary">device_thermostat</span>
+</div>
+<div class="mt-1 flex items-baseline gap-0.5">
+<span class="text-headline-sm font-headline-sm text-on-surface font-bold">28.4</span>
+<span class="text-label-sm font-label-sm text-outline font-medium">°C</span>
+</div>
+<div class="mt-1 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-[#2E8A74]"></span>
+<span class="text-[10px] text-[#2E8A74] font-semibold">Normal</span>
+</div>
+</div>
+
+<div class="bg-surface-container-lowest rounded-xl p-2.5 border border-outline-variant/30 flex flex-col shadow-sm">
+<div class="flex items-center justify-between text-outline">
+<span class="text-label-sm font-label-sm text-on-surface-variant font-medium">pH Air</span>
+<span class="material-symbols-outlined text-base text-secondary">water_ph</span>
+</div>
+<div class="mt-1 flex items-baseline gap-0.5">
+<span class="text-headline-sm font-headline-sm text-on-surface font-bold">7.2</span>
+<span class="text-label-sm font-label-sm text-outline font-medium">pH</span>
+</div>
+<div class="mt-1 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-[#2E8A74]"></span>
+<span class="text-[10px] text-[#2E8A74] font-semibold">Optimal</span>
+</div>
+</div>
+
+<div class="bg-surface-container-lowest rounded-xl p-2.5 border border-outline-variant/30 flex flex-col shadow-sm">
+<div class="flex items-center justify-between text-outline">
+<span class="text-label-sm font-label-sm text-on-surface-variant font-medium">Level Air</span>
+<span class="material-symbols-outlined text-base text-secondary">waves</span>
+</div>
+<div class="mt-1 flex items-baseline gap-0.5">
+<span class="text-headline-sm font-headline-sm text-on-surface font-bold">82</span>
+<span class="text-label-sm font-label-sm text-outline font-medium">cm</span>
+</div>
+<div class="mt-1 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-[#2E8A74]"></span>
+<span class="text-[10px] text-[#2E8A74] font-semibold">JSN-SR04T Normal</span>
+</div>
+</div>
+</div>
+</section>
+
+<section class="space-y-3.5">
+<div class="flex items-center justify-between px-1">
+<h2 class="text-label-lg font-label-lg text-on-surface font-bold">Perangkat Aktuator Kolam</h2>
+<span class="text-label-sm font-label-sm text-secondary font-medium">3 Aktif Terhubung</span>
+</div>
+
+<article class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm border border-outline-variant/35 flex flex-col transition-all">
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-3">
+<div class="w-12 h-12 rounded-xl bg-secondary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">cyclone</span>
+</div>
+<div>
+<h3 class="text-body-md font-body-md font-bold text-on-surface">Filter Air &amp; Pompa</h3>
+<p class="text-label-sm font-label-sm text-secondary font-medium">Relay Sirkulasi #1</p>
+</div>
+</div>
+
+<button aria-checked="true" class="w-14 h-8 bg-primary-container rounded-full p-1 transition-colors duration-200 flex items-center cursor-pointer touch-press focus:outline-none focus:ring-2 focus:ring-secondary" id="pumpToggle" onclick="togglePump()" role="switch">
+<div class="w-6 h-6 bg-white rounded-full shadow-md transform translate-x-6 transition-transform duration-200" id="pumpThumb"></div>
+</button>
+</div>
+<div class="mt-3.5 pt-3 border-t border-outline-variant/20 flex items-center justify-between text-body-sm font-body-sm">
+<div class="flex items-center space-x-1.5">
+<span class="w-2 h-2 rounded-full bg-[#2E8A74] animate-ping" id="pumpStatusDot"></span>
+<span class="text-on-surface font-semibold" id="pumpStatusText">Aktif (Menyala)</span>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant font-medium bg-surface-container-low px-2 py-0.5 rounded-md">
+              ⏱ Berjalan 3 jam 20 mnt
+            </span>
+</div>
+
+<div class="mt-3 grid grid-cols-2 gap-2">
+<button class="py-2 px-2.5 rounded-lg border border-outline-variant/40 bg-surface-container-lowest hover:bg-surface-container-low text-label-sm font-label-sm font-semibold text-on-surface flex items-center justify-center gap-1.5 touch-press">
+<span class="material-symbols-outlined text-base text-secondary">timer</span>
+              Timer Mati (30m)
+            </button>
+<button class="py-2 px-2.5 rounded-lg border border-outline-variant/40 bg-surface-container-lowest hover:bg-surface-container-low text-label-sm font-label-sm font-semibold text-on-surface flex items-center justify-center gap-1.5 touch-press">
+<span class="material-symbols-outlined text-base text-secondary">repeat</span>
+              Mode Berkala (Siklis)
+            </button>
+</div>
+</article>
+
+<article class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm border border-outline-variant/35 flex flex-col transition-all">
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-3">
+<div class="w-12 h-12 rounded-xl bg-tertiary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">mode_heat</span>
+</div>
+<div>
+<h3 class="text-body-md font-body-md font-bold text-on-surface">Pemanas Air (Heater)</h3>
+<p class="text-label-sm font-label-sm text-secondary font-medium">Relay Daya AC 500W</p>
+</div>
+</div>
+
+<button aria-checked="false" class="w-14 h-8 bg-outline-variant rounded-full p-1 transition-colors duration-200 flex items-center cursor-pointer touch-press focus:outline-none" id="heaterToggle" onclick="toggleHeater()" role="switch">
+<div class="w-6 h-6 bg-white rounded-full shadow-md transform translate-x-0 transition-transform duration-200" id="heaterThumb"></div>
+</button>
+</div>
+<div class="mt-3 p-2.5 rounded-xl bg-surface-container-low border border-outline-variant/20 flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="text-label-sm font-label-sm font-semibold text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">info</span> Logika Otomatis
+              </span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant text-[11px] font-bold" id="heaterStatusBadge">
+                Siaga (Standby)
+              </span>
+</div>
+<p class="text-label-sm font-label-sm text-on-surface-variant leading-relaxed">Otomatis <strong class="text-primary">AKTIF</strong> jika suhu air &lt; <span class="font-bold text-on-surface">26.0°C</span> (Suhu saat ini: <strong class="text-[#2E8A74]">28.4°C</strong>).<div class="mt-1 pt-1 border-t border-outline-variant/30 text-[11px] text-[#20647e] font-medium flex items-center gap-1"><span class="material-symbols-outlined text-xs">lock</span>Interlock Level: Pemanas otomatis terkunci jika level air &lt; 50 cm</div></p>
+</div>
+
+<div class="mt-3 flex items-center justify-between pt-1">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Batas Suhu Pemicu:</span>
+<div class="flex items-center space-x-2 bg-surface-container-low rounded-lg p-1">
+<button class="w-8 h-8 rounded-md bg-surface-container-lowest text-primary shadow-xs font-bold text-lg flex items-center justify-center touch-press hover:bg-surface-container" onclick="adjustTemp(-0.5)">-</button>
+<span class="text-body-sm font-body-sm font-bold text-on-surface min-w-[50px] text-center" id="targetTempVal">26.0°C</span>
+<button class="w-8 h-8 rounded-md bg-surface-container-lowest text-primary shadow-xs font-bold text-lg flex items-center justify-center touch-press hover:bg-surface-container" onclick="adjustTemp(0.5)">+</button>
+</div>
+</div>
+</article>
+
+
+<article class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm border border-outline-variant/35 flex flex-col"><div class="flex items-center justify-between"><div class="flex items-center space-x-3"><div class="w-12 h-12 rounded-xl bg-tertiary-fixed flex items-center justify-center text-primary"><span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">restaurant</span></div><div><h3 class="text-body-md font-body-md font-bold text-on-surface">Pemberi Pakan Otomatis</h3><p class="text-label-sm font-label-sm text-secondary font-medium">Servo Dispenser Pelet</p></div></div><span class="px-2.5 py-1 rounded-full bg-secondary-fixed text-primary text-label-sm font-label-sm font-bold">Siaga</span></div><div class="mt-3 p-3 rounded-xl bg-surface-container-low border border-outline-variant/20 flex items-center justify-between"><div class="flex items-center space-x-2"><span class="material-symbols-outlined text-secondary text-lg">schedule</span><div class="flex flex-col"><span class="text-label-sm font-label-sm text-outline">Pakan Berikutnya</span><span class="text-body-sm font-body-sm font-bold text-on-surface">16:30 WIB (3s)</span></div></div><div class="text-right"><span class="text-label-sm font-label-sm text-outline">Pakan Terakhir</span><p class="text-body-sm font-body-sm font-bold text-on-surface">11:30 WIB (2s)</p></div></div><div class="mt-3 flex items-center justify-between pt-1"><div class="flex flex-col"><span class="text-label-sm font-label-sm text-on-surface-variant font-medium">Durasi Buka Pintu:</span><span class="text-[11px] text-outline italic">Estimasi ±150 g (setelah kalibrasi)</span></div><div class="flex items-center space-x-2 bg-surface-container-low rounded-lg p-1"><span class="text-body-sm font-body-sm font-bold text-on-surface min-w-[50px] text-center">3 detik</span></div></div><button class="mt-3.5 w-full min-h-[48px] py-3 px-4 bg-primary-container hover:bg-[#2A5584] active:scale-[0.98] text-white rounded-xl font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 shadow-sm transition-all duration-150" id="feedBtn"><span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">nutrition</span><span>Buka Pintu Pakan Sekarang (3s)</span></button></article>
+</section>
+
+<section class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm border border-outline-variant/30 mb-6">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-secondary text-lg">history_toggle_off</span>
+<h3 class="text-label-lg font-label-lg font-bold text-on-surface">Log Aktivitas Aktuator</h3>
+</div>
+<span class="text-label-sm font-label-sm text-secondary font-semibold cursor-pointer">Lihat Semua</span>
+</div>
+<ul class="space-y-3">
+
+<li class="flex items-start space-x-2.5 pb-2.5 border-b border-outline-variant/20 last:border-0 last:pb-0">
+<div class="w-7 h-7 rounded-lg bg-secondary-fixed/50 flex items-center justify-center text-primary mt-0.5 shrink-0">
+<span class="material-symbols-outlined text-sm">cyclone</span>
+</div>
+<div class="flex-1 flex flex-col">
+<div class="flex items-center justify-between">
+<span class="text-body-sm font-body-sm font-semibold text-on-surface">Filter Pompa Aktif Berkala</span>
+<span class="text-label-sm font-label-sm text-outline">14:00 WIB</span>
+</div>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Sirkulasi air teratur dijalankan otomatis.</p>
+</div>
+</li>
+
+<li class="flex items-start space-x-2.5 pb-2.5 border-b border-outline-variant/20 last:border-0 last:pb-0">
+<div class="w-7 h-7 rounded-lg bg-tertiary-fixed flex items-center justify-center text-primary mt-0.5 shrink-0">
+<span class="material-symbols-outlined text-sm">restaurant</span>
+</div>
+<div class="flex-1 flex flex-col">
+<div class="flex items-center justify-between">
+<span class="text-body-sm font-body-sm font-semibold text-on-surface">Pakan Siang 150g Dilontarkan</span>
+<span class="text-label-sm font-label-sm text-outline">12:30 WIB</span>
+</div>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Gerbang pakan terbuka 6 detik (Otomatis).</p>
+</div>
+</li>
+
+</ul>
+</section>
+</div>
+
+
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-space-xs py-space-xs bg-surface-container-lowest shadow-sm" style="max-width: inherit; left: 50%; transform: translateX(-50%);">
+
+<a class="flex flex-col items-center justify-center min-w-[48px] min-h-[48px] text-on-surface-variant py-1 px-3 hover:bg-surface-container-low transition-colors duration-150 active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined text-2xl">dashboard</span>
+<span class="text-label-sm font-label-sm mt-0.5">Dashboard</span>
+</a>
+
+<a class="flex flex-col items-center justify-center min-w-[48px] min-h-[48px] text-primary bg-secondary-fixed rounded-xl py-1 px-3 active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">tune</span>
+<span class="text-label-sm font-label-sm font-bold mt-0.5">Kontrol</span>
+</a>
+
+<a class="flex flex-col items-center justify-center min-w-[48px] min-h-[48px] text-on-surface-variant py-1 px-3 hover:bg-surface-container-low transition-colors duration-150 active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined text-2xl">restaurant</span>
+<span class="text-label-sm font-label-sm mt-0.5">Pakan</span>
+</a>
+
+<a class="flex flex-col items-center justify-center min-w-[48px] min-h-[48px] text-on-surface-variant py-1 px-3 hover:bg-surface-container-low transition-colors duration-150 active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined text-2xl">history</span>
+<span class="text-label-sm font-label-sm mt-0.5">Riwayat</span>
+</a>
+
+<a class="flex flex-col items-center justify-center min-w-[48px] min-h-[48px] text-on-surface-variant py-1 px-3 hover:bg-surface-container-low transition-colors duration-150 active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined text-2xl">more_horiz</span>
+<span class="text-label-sm font-label-sm mt-0.5">Lainnya</span>
+</a>
+</nav>
+
+<div class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-inverse-surface text-inverse-on-surface text-label-md font-label-md px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2" id="toastNotification">
+<span class="material-symbols-outlined text-base text-secondary-fixed">check_circle</span>
+<span id="toastMsg">Perintah dikirim ke MCU</span>
+</div>
+</main>
+
+<script>
+    // State Handlers
+    let pumpActive = true;
+    let heaterActive = false;
+    let targetTemp = 26.0;
+    let valveDegree = 0;
+    let currentMode = 'auto';
+
+    function showToast(text) {
+      const toast = document.getElementById('toastNotification');
+      const msg = document.getElementById('toastMsg');
+      msg.textContent = text;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2200);
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      const btnAuto = document.getElementById('btnAutoMode');
+      const btnManual = document.getElementById('btnManualMode');
+      const desc = document.getElementById('modeDescription');
+
+      if (mode === 'auto') {
+        btnAuto.className = "py-2.5 px-3 rounded-lg text-label-lg font-label-lg transition-all duration-200 flex items-center justify-center gap-1.5 bg-primary-container text-white shadow-sm font-semibold";
+        btnManual.className = "py-2.5 px-3 rounded-lg text-label-lg font-label-lg transition-all duration-200 flex items-center justify-center gap-1.5 text-on-surface-variant hover:text-on-surface font-medium";
+        desc.innerHTML = '<span class="material-symbols-outlined text-secondary text-sm shrink-0 mt-0.5">check_circle</span><span>Otomasi Berjalan Berdasarkan Sensor Suhu & pH. Logika ambang batas lokal MCU aktif.</span>';
+        showToast("Mode Otomatis Kolam Aktif");
+      } else {
+        btnManual.className = "py-2.5 px-3 rounded-lg text-label-lg font-label-lg transition-all duration-200 flex items-center justify-center gap-1.5 bg-primary-container text-white shadow-sm font-semibold";
+        btnAuto.className = "py-2.5 px-3 rounded-lg text-label-lg font-label-lg transition-all duration-200 flex items-center justify-center gap-1.5 text-on-surface-variant hover:text-on-surface font-medium";
+        desc.innerHTML = '<span class="material-symbols-outlined text-secondary text-sm shrink-0 mt-0.5">warning</span><span>Mode Manual: Logika otomasi dijeda. Operator memegang kendali penuh aktuator.</span>';
+        showToast("Beralih ke Mode Manual");
+      }
+    }
+
+    function togglePump() {
+      pumpActive = !pumpActive;
+      const toggle = document.getElementById('pumpToggle');
+      const thumb = document.getElementById('pumpThumb');
+      const statusText = document.getElementById('pumpStatusText');
+      const dot = document.getElementById('pumpStatusDot');
+
+      if (pumpActive) {
+        toggle.className = "w-14 h-8 bg-primary-container rounded-full p-1 transition-colors duration-200 flex items-center cursor-pointer touch-press focus:outline-none focus:ring-2 focus:ring-secondary";
+        thumb.className = "w-6 h-6 bg-white rounded-full shadow-md transform translate-x-6 transition-transform duration-200";
+        statusText.textContent = "Aktif (Menyala)";
+        statusText.classList.remove('text-outline');
+        statusText.classList.add('text-on-surface');
+        dot.className = "w-2 h-2 rounded-full bg-[#2E8A74] animate-ping";
+        showToast("Relay Filter Pompa: MENYALA");
+      } else {
+        toggle.className = "w-14 h-8 bg-outline-variant rounded-full p-1 transition-colors duration-200 flex items-center cursor-pointer touch-press focus:outline-none";
+        thumb.className = "w-6 h-6 bg-white rounded-full shadow-md transform translate-x-0 transition-transform duration-200";
+        statusText.textContent = "Nonaktif (Mati)";
+        statusText.classList.add('text-outline');
+        dot.className = "w-2 h-2 rounded-full bg-outline";
+        showToast("Relay Filter Pompa: DIMATIKAN");
+      }
+    }
+
+    function toggleHeater() {
+      heaterActive = !heaterActive;
+      const toggle = document.getElementById('heaterToggle');
+      const thumb = document.getElementById('heaterThumb');
+      const badge = document.getElementById('heaterStatusBadge');
+
+      if (heaterActive) {
+        toggle.className = "w-14 h-8 bg-primary-container rounded-full p-1 transition-colors duration-200 flex items-center cursor-pointer touch-press focus:outline-none";
+        thumb.className = "w-6 h-6 bg-white rounded-full shadow-md transform translate-x-6 transition-transform duration-200";
+        badge.className = "px-2 py-0.5 rounded-full bg-error text-white text-[11px] font-bold";
+        badge.textContent = "Pemanasan Aktif";
+        showToast("Water Heater: Menyala Manual");
+      } else {
+        toggle.className = "w-14 h-8 bg-outline-variant rounded-full p-1 transition-colors duration-200 flex items-center cursor-pointer touch-press focus:outline-none";
+        thumb.className = "w-6 h-6 bg-white rounded-full shadow-md transform translate-x-0 transition-transform duration-200";
+        badge.className = "px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant text-[11px] font-bold";
+        badge.textContent = "Siaga (Standby)";
+        showToast("Water Heater: Mode Siaga");
+      }
+    }
+
+    function adjustTemp(delta) {
+      targetTemp = Math.round((targetTemp + delta) * 10) / 10;
+      if (targetTemp < 24.0) targetTemp = 24.0;
+      if (targetTemp > 32.0) targetTemp = 32.0;
+      document.getElementById('targetTempVal').textContent = targetTemp.toFixed(1) + "°C";
+      showToast("Batas suhu disetel: " + targetTemp.toFixed(1) + "°C");
+    }
+
+    function setValve(deg) {
+      valveDegree = deg;
+      const badge = document.getElementById('valveAngleBadge');
+      const statusText = document.getElementById('valveStatusText');
+      const bar = document.getElementById('valveProgressBar');
+      const b0 = document.getElementById('btnValve0');
+      const b45 = document.getElementById('btnValve45');
+      const b90 = document.getElementById('btnValve90');
+
+      badge.textContent = deg + "° / 90°";
+
+      // Reset buttons style
+      [b0, b45, b90].forEach(btn => {
+        btn.className = "py-2.5 px-2 rounded-xl border border-outline-variant/50 bg-surface-container-lowest text-on-surface text-label-sm font-label-sm font-medium flex flex-col items-center justify-center touch-press hover:bg-surface-container-low";
+      });
+
+      if (deg === 0) {
+        bar.style.width = '0%';
+        statusText.textContent = "Tertutup Aman (0°)";
+        b0.className = "py-2.5 px-2 rounded-xl border-2 border-primary bg-primary-fixed/30 text-primary text-label-sm font-label-sm font-bold flex flex-col items-center justify-center touch-press";
+      } else if (deg === 45) {
+        bar.style.width = '50%';
+        statusText.textContent = "Buka Separuh (45°)";
+        b45.className = "py-2.5 px-2 rounded-xl border-2 border-primary bg-primary-fixed/30 text-primary text-label-sm font-label-sm font-bold flex flex-col items-center justify-center touch-press";
+      } else if (deg === 90) {
+        bar.style.width = '100%';
+        statusText.textContent = "Buka Penuh (90°)";
+        b90.className = "py-2.5 px-2 rounded-xl border-2 border-primary bg-primary-fixed/30 text-primary text-label-sm font-label-sm font-bold flex flex-col items-center justify-center touch-press";
+      }
+
+      showToast("Katup Servo diarahkan ke " + deg + "°");
+    }
+
+    function feedNow() {
+      const btn = document.getElementById('feedBtn');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="material-symbols-outlined text-xl animate-spin">progress_activity</span><span>Melontarkan 100g Pelet...</span>`;
+      btn.classList.add('opacity-80');
+
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.innerHTML = `<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">nutrition</span><span>Lontar Pakan Manual Sekarang (100g)</span>`;
+        btn.classList.remove('opacity-80');
+        showToast("Pakan 100g Berhasil Dilontarkan!");
+      }, 1600);
+    }
+  </script>
+</body></html>

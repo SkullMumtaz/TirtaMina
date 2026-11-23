@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Providers;
+
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        //
+    }
+
+    public function boot(): void
+    {
+        RateLimiter::for('login', function (Request $request) {
+            $email = strtolower((string) $request->input('email', ''));
+
+            return Limit::perMinute(10)->by($email.'|'.$request->ip());
+        });
+
+        RateLimiter::for('oauth', function (Request $request) {
+            return Limit::perMinute(15)->by((string) $request->ip());
+        });
+
+        RateLimiter::for('ingest', function (Request $request) {
+            $key = $request->input('device_uid') ?: $request->ip();
+
+            return Limit::perMinute(120)->by((string) $key);
+        });
+    }
+}

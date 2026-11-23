@@ -1,0 +1,23 @@
+import { buildQuery, http } from './http';
+
+export const pondsApi = {
+  list(options = {}) {
+    return http.get('/ponds', options);
+  },
+
+  update(pondId, payload, options = {}) {
+    return http.patch(`/ponds/${pondId}`, payload, options);
+  },
+
+  getLatest(pondId, options = {}) {
+    return http.get(`/ponds/${pondId}/latest`, options);
+  },
+
+  getReadings(pondId, params = {}, options = {}) {
+    return http.get(`/ponds/${pondId}/readings${buildQuery(params)}`, options);
+  },
+
+  exportReadingsCsv(pondId, params = {}, options = {}) {
+    return http.downloadBlob(`/ponds/${pondId}/readings/export${buildQuery(params)}`, options);
+  },
+};

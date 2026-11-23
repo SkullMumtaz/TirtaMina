@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --tm-surface: theme('colors.surface');
+    --tm-surface-container-lowest: theme('colors.surface-container-lowest');
+    --tm-on-surface: theme('colors.on-surface');
+    --tm-on-surface-variant: theme('colors.on-surface-variant');
+    --tm-inverse-surface: theme('colors.inverse-surface');
+    --tm-inverse-on-surface: theme('colors.inverse-on-surface');
+    --tm-outline: theme('colors.outline');
+    --tm-outline-variant: theme('colors.outline-variant');
+    --tm-primary: theme('colors.primary');
+    --tm-primary-container: theme('colors.primary-container');
+    --tm-secondary: theme('colors.secondary');
+    --tm-secondary-container: theme('colors.secondary-container');
+    --tm-secondary-fixed: theme('colors.secondary-fixed');
+    --tm-nominal: theme('colors.nominal');
+    --tm-warning: theme('colors.warning');
+    --tm-danger: theme('colors.danger');
+  }
+
+  html,
+  body {
+    @apply bg-surface text-on-surface font-sans;
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+}

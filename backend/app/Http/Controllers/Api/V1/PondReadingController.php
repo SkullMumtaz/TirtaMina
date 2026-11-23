@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PondReadingController extends Controller
@@ -256,7 +257,9 @@ class PondReadingController extends Controller
 
         foreach ($requested as $metric) {
             if (! in_array($metric, self::ALL_METRICS, true)) {
-                abort(422, "Metrik '{$metric}' tidak valid.");
+                throw ValidationException::withMessages([
+                    'metrics' => ['Pilihan metrik sensor tidak valid.'],
+                ]);
             }
         }
 

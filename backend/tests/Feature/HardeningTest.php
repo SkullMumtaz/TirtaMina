@@ -141,4 +141,26 @@ class HardeningTest extends TestCase
         $this->actingAs($operator, 'sanctum')->patchJson("/api/v1/alerts/{$alert->id}/read")->assertForbidden();
         $this->actingAs($operator, 'sanctum')->getJson("/api/v1/alerts?pond_id={$otherPond->id}")->assertForbidden();
     }
+
+    public function test_invalid_readings_metrics_returns_clean_validation_error_without_trace_or_reflection(): void
+    {
+        Config::set('app.debug', true);
+
+        $operator = User::factory()->operator()->create();
+        $pond = Pond::factory()->create();
+        $operator->ponds()->attach($pond->id);
+
+        foreach (['/readings?metrics=ph%27', '/readings/export?metrics=ph%3Cscript%3E'] as $suffix) {
+            $response = $this->actingAs($operator, 'sanctum')
+                ->getJson("/api/v1/ponds/{$pond->id}{$suffix}")
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors(['metrics'])
+                ->assertJsonMissingPath('exception')
+                ->assertJsonMissingPath('file')
+                ->assertJsonMissingPath('trace');
+
+            $this->assertStringNotContainsString("ph'", $response->getContent());
+            $this->assertStringNotContainsString('<script>', $response->getContent());
+        }
+    }
 }

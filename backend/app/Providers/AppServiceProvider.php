@@ -31,5 +31,14 @@ class AppServiceProvider extends ServiceProvider
 
             return Limit::perMinute(120)->by((string) $key);
         });
+
+        RateLimiter::for('commands', function (Request $request) {
+            $pondParam = $request->route('pond');
+            $pondKey = is_object($pondParam) && isset($pondParam->id)
+                ? $pondParam->id
+                : (string) ($pondParam ?: $request->ip());
+
+            return Limit::perMinute(5)->by('pond:'.$pondKey);
+        });
     }
 }

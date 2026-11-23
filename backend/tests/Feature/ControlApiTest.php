@@ -280,4 +280,38 @@ class ControlApiTest extends TestCase
         $this->assertNotSame($firstToken, $rotated->json('token'));
         $this->assertTrue(Hash::check($rotated->json('token'), $newDevice->fresh()->token_hash));
     }
+
+    public function test_actuator_and_feed_commands_are_throttled_per_pond(): void
+    {
+        ['species' => $species, 'pond' => $pond, 'operator' => $operator] = $this->setupPond();
+
+        $otherDevice = Device::factory()->create(['uid' => 'tm-ctrl-02', 'is_online' => true]);
+        $otherPond = Pond::factory()->create([
+            'species_id' => $species->id,
+            'device_id' => $otherDevice->id,
+        ]);
+        $operator->ponds()->attach($otherPond->id);
+
+        for ($i = 0; $i < 4; $i++) {
+            $this->actingAs($operator, 'sanctum')
+                ->postJson("/api/v1/ponds/{$pond->id}/actuators/heater/command", ['action' => 'off'])
+                ->assertStatus(202);
+        }
+
+        $this->actingAs($operator, 'sanctum')
+            ->postJson("/api/v1/ponds/{$pond->id}/feed", ['duration_s' => 5])
+            ->assertStatus(202);
+
+        $this->actingAs($operator, 'sanctum')
+            ->postJson("/api/v1/ponds/{$pond->id}/feed", ['duration_s' => 5])
+            ->assertStatus(429);
+
+        $this->actingAs($operator, 'sanctum')
+            ->postJson("/api/v1/ponds/{$pond->id}/actuators/heater/command", ['action' => 'off'])
+            ->assertStatus(429);
+
+        $this->actingAs($operator, 'sanctum')
+            ->postJson("/api/v1/ponds/{$otherPond->id}/actuators/heater/command", ['action' => 'off'])
+            ->assertStatus(202);
+    }
 }

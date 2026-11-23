@@ -48,8 +48,10 @@ Route::prefix('v1')->group(function (): void {
 
         Route::get('/ponds/{pond}/actuators', [PondControlController::class, 'actuators']);
         Route::patch('/ponds/{pond}/actuators/{type}', [PondControlController::class, 'updateActuator']);
-        Route::post('/ponds/{pond}/actuators/{type}/command', [PondControlController::class, 'sendActuatorCommand']);
-        Route::post('/ponds/{pond}/feed', [PondControlController::class, 'feed']);
+        Route::post('/ponds/{pond}/actuators/{type}/command', [PondControlController::class, 'sendActuatorCommand'])
+            ->middleware('throttle:commands');
+        Route::post('/ponds/{pond}/feed', [PondControlController::class, 'feed'])
+            ->middleware('throttle:commands');
         Route::post('/ponds/{pond}/feeder/calibration', [PondControlController::class, 'calibrateFeeder']);
 
         Route::get('/ponds/{pond}/feed-schedules', [FeedScheduleController::class, 'index']);

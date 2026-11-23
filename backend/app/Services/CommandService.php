@@ -8,6 +8,7 @@ use App\Models\Command;
 use App\Models\FeedLog;
 use App\Models\Pond;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class CommandService
@@ -42,74 +43,77 @@ class CommandService
 
     public function sendFeedCommand(Pond $pond, User $user, int $durationSeconds): Command
     {
-        $pond->loadMissing('device');
+        $command = DB::transaction(function () use ($pond, $user, $durationSeconds): Command {
+            // Serialize per-pond feed cap and min-gap checks across concurrent requests.
+            $lockedPond = Pond::query()->with('device')->lockForUpdate()->findOrFail($pond->id);
 
-        if (! $pond->device) {
-            throw ValidationException::withMessages([
-                'device' => ['Kolam belum terhubung ke perangkat ESP32.'],
+            if (! $lockedPond->device) {
+                throw ValidationException::withMessages([
+                    'device' => ['Kolam belum terhubung ke perangkat ESP32.'],
+                ]);
+            }
+
+            if ($durationSeconds > $lockedPond->feed_max_duration_s) {
+                throw ValidationException::withMessages([
+                    'duration_s' => ["Durasi melebihi batas maksimum ({$lockedPond->feed_max_duration_s} detik)."],
+                ]);
+            }
+
+            $wibStartUtc = now('Asia/Jakarta')->startOfDay()->utc();
+            $wibEndUtc = now('Asia/Jakarta')->endOfDay()->utc();
+
+            $fedTodayCount = FeedLog::query()
+                ->where('pond_id', $lockedPond->id)
+                ->where('result', 'ok')
+                ->whereBetween('fed_at', [$wibStartUtc, $wibEndUtc])
+                ->count();
+
+            $inflightFeedCount = Command::query()
+                ->where('pond_id', $lockedPond->id)
+                ->where('type', 'feed')
+                ->whereIn('status', ['pending', 'sent'])
+                ->whereBetween('created_at', [$wibStartUtc, $wibEndUtc])
+                ->count();
+
+            if (($fedTodayCount + $inflightFeedCount) >= $lockedPond->feed_max_per_day) {
+                throw ValidationException::withMessages([
+                    'feed' => ["Batas pemberian pakan harian ({$lockedPond->feed_max_per_day}x) sudah tercapai."],
+                ]);
+            }
+
+            $gapCutoff = now()->subMinutes($lockedPond->feed_min_gap_min);
+
+            $recentFeed = FeedLog::query()
+                ->where('pond_id', $lockedPond->id)
+                ->where('result', 'ok')
+                ->where('fed_at', '>', $gapCutoff)
+                ->exists();
+
+            $recentCommand = Command::query()
+                ->where('pond_id', $lockedPond->id)
+                ->where('type', 'feed')
+                ->whereIn('status', ['pending', 'sent', 'acked'])
+                ->where('created_at', '>', $gapCutoff)
+                ->exists();
+
+            if ($recentFeed || $recentCommand) {
+                throw ValidationException::withMessages([
+                    'feed' => ["Jeda minimum antar pemberian pakan ({$lockedPond->feed_min_gap_min} menit) belum terpenuhi."],
+                ]);
+            }
+
+            return Command::query()->create([
+                'pond_id' => $lockedPond->id,
+                'user_id' => $user->id,
+                'type' => 'feed',
+                'payload' => [
+                    'action' => 'feed',
+                    'duration_s' => $durationSeconds,
+                ],
+                'status' => 'pending',
+                'created_at' => now(),
             ]);
-        }
-
-        if ($durationSeconds > $pond->feed_max_duration_s) {
-            throw ValidationException::withMessages([
-                'duration_s' => ["Durasi melebihi batas maksimum ({$pond->feed_max_duration_s} detik)."],
-            ]);
-        }
-
-        $wibStartUtc = now('Asia/Jakarta')->startOfDay()->utc();
-        $wibEndUtc = now('Asia/Jakarta')->endOfDay()->utc();
-
-        $fedTodayCount = FeedLog::query()
-            ->where('pond_id', $pond->id)
-            ->where('result', 'ok')
-            ->whereBetween('fed_at', [$wibStartUtc, $wibEndUtc])
-            ->count();
-
-        $inflightFeedCount = Command::query()
-            ->where('pond_id', $pond->id)
-            ->where('type', 'feed')
-            ->whereIn('status', ['pending', 'sent'])
-            ->whereBetween('created_at', [$wibStartUtc, $wibEndUtc])
-            ->count();
-
-        if (($fedTodayCount + $inflightFeedCount) >= $pond->feed_max_per_day) {
-            throw ValidationException::withMessages([
-                'feed' => ["Batas pemberian pakan harian ({$pond->feed_max_per_day}x) sudah tercapai."],
-            ]);
-        }
-
-        $gapCutoff = now()->subMinutes($pond->feed_min_gap_min);
-
-        $recentFeed = FeedLog::query()
-            ->where('pond_id', $pond->id)
-            ->where('result', 'ok')
-            ->where('fed_at', '>', $gapCutoff)
-            ->exists();
-
-        $recentCommand = Command::query()
-            ->where('pond_id', $pond->id)
-            ->where('type', 'feed')
-            ->whereIn('status', ['pending', 'sent', 'acked'])
-            ->where('created_at', '>', $gapCutoff)
-            ->exists();
-
-        if ($recentFeed || $recentCommand) {
-            throw ValidationException::withMessages([
-                'feed' => ["Jeda minimum antar pemberian pakan ({$pond->feed_min_gap_min} menit) belum terpenuhi."],
-            ]);
-        }
-
-        $command = Command::query()->create([
-            'pond_id' => $pond->id,
-            'user_id' => $user->id,
-            'type' => 'feed',
-            'payload' => [
-                'action' => 'feed',
-                'duration_s' => $durationSeconds,
-            ],
-            'status' => 'pending',
-            'created_at' => now(),
-        ]);
+        });
 
         SendCommandJob::dispatch($command->id);
 

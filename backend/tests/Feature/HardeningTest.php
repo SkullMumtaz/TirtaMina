@@ -163,4 +163,35 @@ class HardeningTest extends TestCase
             $this->assertStringNotContainsString('<script>', $response->getContent());
         }
     }
+
+    public function test_cors_restricts_origins_and_responses_include_security_headers(): void
+    {
+        $untrustedPreflight = $this->withHeaders([
+            'Origin' => 'http://untrusted.example.test',
+            'Access-Control-Request-Method' => 'POST',
+        ])->options('/api/v1/auth/login');
+
+        $this->assertNotSame('*', $untrustedPreflight->headers->get('Access-Control-Allow-Origin'));
+        $this->assertNotSame('http://untrusted.example.test', $untrustedPreflight->headers->get('Access-Control-Allow-Origin'));
+        $untrustedPreflight->assertHeader('Access-Control-Allow-Origin', 'http://localhost:5173');
+
+        $this->withHeaders([
+            'Origin' => 'http://localhost:5173',
+            'Access-Control-Request-Method' => 'POST',
+        ])->options('/api/v1/auth/login')
+            ->assertHeader('Access-Control-Allow-Origin', 'http://localhost:5173')
+            ->assertHeaderMissing('Access-Control-Allow-Credentials');
+
+        $unauthorized = $this->withHeaders([
+            'Origin' => 'http://untrusted.example.test',
+        ])->getJson('/api/v1/auth/me')
+            ->assertUnauthorized()
+            ->assertHeaderMissing('X-Powered-By')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('X-Frame-Options', 'DENY')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+            ->assertHeader('Content-Security-Policy', "default-src 'self'; frame-ancestors 'none'");
+
+        $this->assertSame('http://localhost:5173', $unauthorized->headers->get('Access-Control-Allow-Origin'));
+    }
 }

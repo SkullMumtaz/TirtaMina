@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureIngestBridgeToken;
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\SecurityHeadersMiddleware;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -21,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(SecurityHeadersMiddleware::class);
+
         $middleware->alias([
             'role' => EnsureRole::class,
             'ingest.auth' => EnsureIngestBridgeToken::class,

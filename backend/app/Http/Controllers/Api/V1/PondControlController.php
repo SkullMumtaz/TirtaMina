@@ -36,6 +36,10 @@ class PondControlController extends Controller
             abort(404);
         }
 
+        if ($type === 'heater' && $request->hasAny(['heater_on_below_c', 'heater_off_above_c'])) {
+            $this->authorize('updateSafetyLimits', $pond);
+        }
+
         $rules = $type === 'heater'
             ? [
                 'mode' => ['required', Rule::in(['auto', 'manual'])],

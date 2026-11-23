@@ -10,6 +10,7 @@ const props = defineProps({
   pond: { type: Object, default: null },
   ponds: { type: Array, default: () => [] },
   speciesList: { type: Array, default: () => [] },
+  isAdmin: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['select-pond', 'updated']);
@@ -58,34 +59,37 @@ async function submit() {
     return;
   }
 
-  const onVal = heaterOnBelow.value === '' || heaterOnBelow.value === null ? null : Number(heaterOnBelow.value);
-  const offVal = heaterOffAbove.value === '' || heaterOffAbove.value === null ? null : Number(heaterOffAbove.value);
-
-  if (onVal !== null && (!Number.isFinite(onVal) || onVal < 10 || onVal > 45)) {
-    formError.value = 'Suhu nyala heater harus antara 10°C dan 45°C.';
-    return;
-  }
-  if (offVal !== null && (!Number.isFinite(offVal) || offVal < 10 || offVal > 45)) {
-    formError.value = 'Suhu mati heater harus antara 10°C dan 45°C.';
-    return;
-  }
-  if (onVal !== null && offVal !== null && onVal >= offVal) {
-    formError.value = 'Suhu mati heater harus lebih tinggi dari suhu nyala heater.';
-    return;
-  }
-
   const payload = {
     name: trimmedName,
-    species_id: Number(speciesId.value),
-    heater_on_below_c: onVal,
-    heater_off_above_c: offVal,
     filter_mode: filterMode.value,
     filter_on_min: Math.round(Number(filterOnMin.value)),
     filter_every_h: Math.round(Number(filterEveryH.value)),
-    feed_max_per_day: Math.round(Number(feedMaxPerDay.value)),
-    feed_min_gap_min: Math.round(Number(feedMinGapMin.value)),
-    feed_max_duration_s: Math.round(Number(feedMaxDurationS.value)),
   };
+
+  if (props.isAdmin) {
+    const onVal = heaterOnBelow.value === '' || heaterOnBelow.value === null ? null : Number(heaterOnBelow.value);
+    const offVal = heaterOffAbove.value === '' || heaterOffAbove.value === null ? null : Number(heaterOffAbove.value);
+
+    if (onVal !== null && (!Number.isFinite(onVal) || onVal < 10 || onVal > 45)) {
+      formError.value = 'Suhu nyala heater harus antara 10°C dan 45°C.';
+      return;
+    }
+    if (offVal !== null && (!Number.isFinite(offVal) || offVal < 10 || offVal > 45)) {
+      formError.value = 'Suhu mati heater harus antara 10°C dan 45°C.';
+      return;
+    }
+    if (onVal !== null && offVal !== null && onVal >= offVal) {
+      formError.value = 'Suhu mati heater harus lebih tinggi dari suhu nyala heater.';
+      return;
+    }
+
+    payload.species_id = Number(speciesId.value);
+    payload.heater_on_below_c = onVal;
+    payload.heater_off_above_c = offVal;
+    payload.feed_max_per_day = Math.round(Number(feedMaxPerDay.value));
+    payload.feed_min_gap_min = Math.round(Number(feedMinGapMin.value));
+    payload.feed_max_duration_s = Math.round(Number(feedMaxDurationS.value));
+  }
 
   saving.value = true;
   try {
@@ -156,8 +160,9 @@ async function submit() {
           <select
             id="ps-species"
             v-model="speciesId"
+            :disabled="!isAdmin"
             required
-            class="w-full h-10 px-3 rounded border border-secondary-fixed-dim/40 bg-surface-container-lowest text-body-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-secondary-fixed-dim/50"
+            class="w-full h-10 px-3 rounded border border-secondary-fixed-dim/40 bg-surface-container-lowest text-body-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-secondary-fixed-dim/50 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <option v-for="sp in speciesList" :key="sp.id" :value="sp.id">
               {{ sp.name }}{{ sp.is_verified === false ? ' (Belum Diverifikasi)' : '' }}
@@ -169,7 +174,10 @@ async function submit() {
       <!-- Heater & Filter -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="p-4 rounded-md bg-surface-container-low border border-outline-variant/25 space-y-3">
-          <p class="text-label-md font-bold text-on-surface">Batas Otomatis Heater</p>
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-label-md font-bold text-on-surface">Batas Otomatis Heater</p>
+            <span v-if="!isAdmin" class="text-label-sm text-on-surface-variant font-medium">Khusus Admin</span>
+          </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label for="ps-heat-on" class="block text-label-sm text-on-surface-variant mb-1">
@@ -182,7 +190,8 @@ async function submit() {
                 step="0.5"
                 min="10"
                 max="45"
-                class="w-full h-10 px-3 rounded border border-secondary-fixed-dim/40 bg-surface-container-lowest text-body-sm text-on-surface tnum focus:border-primary focus:ring-2 focus:ring-secondary-fixed-dim/50"
+                :disabled="!isAdmin"
+                class="w-full h-10 px-3 rounded border border-secondary-fixed-dim/40 bg-surface-container-lowest text-body-sm text-on-surface tnum focus:border-primary focus:ring-2 focus:ring-secondary-fixed-dim/50 disabled:opacity-60 disabled:cursor-not-allowed"
               />
             </div>
             <div>
@@ -196,7 +205,8 @@ async function submit() {
                 step="0.5"
                 min="10"
                 max="45"
-                class="w-full h-10 px-3 rounded border border-secondary-fixed-dim/40 bg-surface-container-lowest text-body-sm text-on-surface tnum focus:border-primary focus:ring-2 focus:ring-secondary-fixed-dim/50"
+                :disabled="!isAdmin"
+                class="w-full h-10 px-3 rounded border border-secondary-fixed-dim/40 bg-surface-container-lowest text-body-sm text-on-surface tnum focus:border-primary focus:ring-2 focus:ring-secondary-fixed-dim/50 disabled:opacity-60 disabled:cursor-not-allowed"
               />
             </div>
           </div>
@@ -252,7 +262,10 @@ async function submit() {
 
       <!-- Feed Limits -->
       <div class="p-4 rounded-md bg-surface-container-low border border-outline-variant/25 space-y-3">
-        <p class="text-label-md font-bold text-on-surface">Batas Pemberian Pakan</p>
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-label-md font-bold text-on-surface">Batas Pemberian Pakan</p>
+          <span v-if="!isAdmin" class="text-label-sm text-on-surface-variant font-medium">Khusus Admin</span>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label for="ps-feed-day" class="block text-label-sm text-on-surface-variant mb-1">
@@ -264,8 +277,9 @@ async function submit() {
               type="number"
               min="1"
               max="20"
+              :disabled="!isAdmin"
               required
-              class="w-full h-10 px-3 rounded border border-secondary-fixed-dim/40 bg-surface-container-lowest text-body-sm text-on-surface tnum focus:border-primary focus:ring-2 focus:ring-secondary-fixed-dim/50"
+              class="w-full h-10 px-3 rounded border border-secondary-fixed-dim/40 bg-surface-container-lowest text-body-sm text-on-surface tnum focus:border-primary focus:ring-2 focus:ring-secondary-fixed-dim/50 disabled:opacity-60 disabled:cursor-not-allowed"
             />
           </div>
           <div>
@@ -278,8 +292,9 @@ async function submit() {
               type="number"
               min="1"
               max="1440"
+              :disabled="!isAdmin"
               required
-              class="w-full h-10 px-3 rounded border border-secondary-fixed-dim/40 bg-surface-container-lowest text-body-sm text-on-surface tnum focus:border-primary focus:ring-2 focus:ring-secondary-fixed-dim/50"
+              class="w-full h-10 px-3 rounded border border-secondary-fixed-dim/40 bg-surface-container-lowest text-body-sm text-on-surface tnum focus:border-primary focus:ring-2 focus:ring-secondary-fixed-dim/50 disabled:opacity-60 disabled:cursor-not-allowed"
             />
           </div>
           <div>
@@ -292,8 +307,9 @@ async function submit() {
               type="number"
               min="1"
               max="300"
+              :disabled="!isAdmin"
               required
-              class="w-full h-10 px-3 rounded border border-secondary-fixed-dim/40 bg-surface-container-lowest text-body-sm text-on-surface tnum focus:border-primary focus:ring-2 focus:ring-secondary-fixed-dim/50"
+              class="w-full h-10 px-3 rounded border border-secondary-fixed-dim/40 bg-surface-container-lowest text-body-sm text-on-surface tnum focus:border-primary focus:ring-2 focus:ring-secondary-fixed-dim/50 disabled:opacity-60 disabled:cursor-not-allowed"
             />
           </div>
         </div>

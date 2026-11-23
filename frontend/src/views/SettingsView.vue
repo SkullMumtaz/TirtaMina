@@ -260,6 +260,7 @@ onUnmounted(() => {
       :pond="pondStore.selectedPond"
       :ponds="pondStore.ponds"
       :species-list="speciesList"
+      :is-admin="auth.isAdmin"
       @select-pond="pondStore.selectPond"
       @updated="handlePondUpdated"
     />

@@ -27,6 +27,11 @@ class PondPolicy
         return $this->view($user, $pond);
     }
 
+    public function updateSafetyLimits(User $user, Pond $pond): bool
+    {
+        return $user->isAdmin();
+    }
+
     public function control(User $user, Pond $pond): bool
     {
         return $this->view($user, $pond);

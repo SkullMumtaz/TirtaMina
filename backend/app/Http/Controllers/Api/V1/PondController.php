@@ -19,6 +19,15 @@ use Illuminate\Validation\ValidationException;
 
 class PondController extends Controller
 {
+    private const SAFETY_LIMIT_FIELDS = [
+        'species_id',
+        'heater_on_below_c',
+        'heater_off_above_c',
+        'feed_max_per_day',
+        'feed_min_gap_min',
+        'feed_max_duration_s',
+    ];
+
     public function __construct(
         private readonly StatusEvaluator $evaluator,
     ) {}
@@ -49,6 +58,10 @@ class PondController extends Controller
     public function update(Request $request, Pond $pond, ConfigPublisher $publisher): PondResource
     {
         $this->authorize('update', $pond);
+
+        if ($request->hasAny(self::SAFETY_LIMIT_FIELDS)) {
+            $this->authorize('updateSafetyLimits', $pond);
+        }
 
         $validated = $request->validate([
             'name' => ['sometimes', 'string', 'max:100'],

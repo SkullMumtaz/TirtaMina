@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { controlApi } from '@/api/control';
+import { useAuthStore } from '@/stores/auth';
 import { extractApiError } from '@/composables/useCommandRunner';
 import { formatMetricValue, formatWibTime } from '@/composables/useFormat';
 import AppButton from '@/components/ui/AppButton.vue';
@@ -19,6 +20,7 @@ const props = defineProps({
   hasDevice: { type: Boolean, default: false },
 });
 
+const auth = useAuthStore();
 const emit = defineEmits(['command', 'updated']);
 
 const mode = computed(() => props.state?.mode || 'auto');
@@ -60,7 +62,7 @@ async function setMode(nextMode) {
 }
 
 async function saveThresholds() {
-  if (savingThresholds.value || props.commandPending) return;
+  if (!auth.isAdmin || savingThresholds.value || props.commandPending) return;
   formError.value = '';
   saveMessage.value = '';
 
@@ -197,7 +199,10 @@ function sendCommand(action) {
 
       <!-- Threshold Form -->
       <form class="space-y-3 pt-1" @submit.prevent="saveThresholds">
-        <p class="text-label-md font-semibold text-on-surface">Pengaturan Batas Suhu Heater</p>
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-label-md font-semibold text-on-surface">Pengaturan Batas Suhu Heater</p>
+          <span v-if="!auth.isAdmin" class="text-label-sm text-on-surface-variant font-medium">Khusus Admin</span>
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label :for="`heater-on-${pond.id}`" class="block text-label-sm text-on-surface-variant mb-1">
@@ -210,7 +215,7 @@ function sendCommand(action) {
               step="0.5"
               min="10"
               max="45"
-              :disabled="commandPending || savingThresholds"
+              :disabled="!auth.isAdmin || commandPending || savingThresholds"
               class="w-full h-10 px-3 rounded border border-secondary-fixed-dim/40 bg-surface-container-lowest text-body-sm text-on-surface tnum focus:border-primary focus:ring-2 focus:ring-secondary-fixed-dim/50 disabled:opacity-50"
             />
           </div>
@@ -225,7 +230,7 @@ function sendCommand(action) {
               step="0.5"
               min="10"
               max="45"
-              :disabled="commandPending || savingThresholds"
+              :disabled="!auth.isAdmin || commandPending || savingThresholds"
               class="w-full h-10 px-3 rounded border border-secondary-fixed-dim/40 bg-surface-container-lowest text-body-sm text-on-surface tnum focus:border-primary focus:ring-2 focus:ring-secondary-fixed-dim/50 disabled:opacity-50"
             />
           </div>
@@ -235,6 +240,7 @@ function sendCommand(action) {
         <p v-else-if="saveMessage" class="text-label-sm text-nominal font-medium">{{ saveMessage }}</p>
 
         <AppButton
+          v-if="auth.isAdmin"
           type="submit"
           variant="secondary"
           size="sm"

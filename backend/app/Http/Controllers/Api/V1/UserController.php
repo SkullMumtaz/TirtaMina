@@ -77,7 +77,9 @@ class UserController extends Controller
             ]);
         }
 
-        $updated = DB::transaction(function () use ($user, $validated): User {
+        $previousRole = $user->role;
+
+        $updated = DB::transaction(function () use ($user, $validated, $previousRole): User {
             $attributes = array_intersect_key($validated, array_flip(['name', 'email', 'role']));
             if (array_key_exists('password', $validated)) {
                 $attributes['password'] = Hash::make($validated['password']);
@@ -89,6 +91,13 @@ class UserController extends Controller
 
             if (array_key_exists('pond_ids', $validated)) {
                 $user->ponds()->sync($validated['pond_ids']);
+            }
+
+            $shouldRevokeTokens = array_key_exists('password', $validated)
+                || (array_key_exists('role', $validated) && $validated['role'] !== $previousRole);
+
+            if ($shouldRevokeTokens) {
+                $user->tokens()->delete();
             }
 
             return $user->load('ponds');

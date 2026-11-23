@@ -172,4 +172,48 @@ class UserProvisioningTest extends TestCase
 
         $this->assertDatabaseHas('users', ['id' => $admin->id]);
     }
+
+    public function test_updating_user_password_or_role_revokes_existing_sanctum_tokens(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $target = User::factory()->operator()->create([
+            'password' => Hash::make('sandi-awal-1234'),
+        ]);
+
+        $token1 = $target->createToken('t1')->plainTextToken;
+
+        $this->actingAs($admin, 'sanctum')
+            ->patchJson("/api/v1/users/{$target->id}", [
+                'password' => 'sandi-baru-9999',
+            ])
+            ->assertOk();
+
+        $this->assertSame(0, $target->tokens()->count());
+        app('auth')->forgetGuards();
+        $this->withToken($token1)->getJson('/api/v1/auth/me')->assertUnauthorized();
+
+        $token2 = $target->createToken('t2')->plainTextToken;
+
+        $this->actingAs($admin, 'sanctum')
+            ->patchJson("/api/v1/users/{$target->id}", [
+                'role' => 'admin',
+            ])
+            ->assertOk();
+
+        $this->assertSame(0, $target->tokens()->count());
+        app('auth')->forgetGuards();
+        $this->withToken($token2)->getJson('/api/v1/auth/me')->assertUnauthorized();
+
+        $token3 = $target->createToken('t3')->plainTextToken;
+
+        $this->actingAs($admin, 'sanctum')
+            ->patchJson("/api/v1/users/{$target->id}", [
+                'name' => 'Nama Saja',
+            ])
+            ->assertOk();
+
+        $this->assertSame(1, $target->tokens()->count());
+        app('auth')->forgetGuards();
+        $this->withToken($token3)->getJson('/api/v1/auth/me')->assertOk();
+    }
 }

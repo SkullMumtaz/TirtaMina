@@ -4,7 +4,7 @@
 !.env.example
 *.pem
 *.key
-
+design/
 # OS & editor
 .DS_Store
 Thumbs.db

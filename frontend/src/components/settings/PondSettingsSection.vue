@@ -144,7 +144,7 @@ async function submit() {
       v-if="!pond"
       icon="water"
       title="Belum ada kolam tersedia"
-      description="Tambahkan kolam baru dengan menautkan perangkat ESP32 yang aktif menggunakan kode klaim."
+      description="Tambahkan kolam baru untuk mengatur parameter budidaya dan perangkat kolam."
     >
       <template #action>
         <AppButton variant="primary" @click="emit('add-pond')">

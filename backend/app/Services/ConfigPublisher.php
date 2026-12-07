@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Jobs\PublishConfigJob;
+use App\Models\Device;
 use App\Models\Pond;
 use Illuminate\Support\Facades\DB;
 
@@ -88,5 +89,29 @@ class ConfigPublisher
         PublishConfigJob::dispatch($device->uid, $config);
 
         return $version;
+    }
+
+    public function clearForDevice(Device $device): void
+    {
+        $version = (int) $device->config_version + 1;
+
+        PublishConfigJob::dispatch($device->uid, [
+            'version' => $version,
+            'telemetry_interval_s' => 30,
+            'thresholds' => [
+                'ph' => ['crit_min' => 0, 'ideal_min' => 0, 'ideal_max' => 0, 'crit_max' => 0],
+                'water_temp_c' => ['crit_min' => 0, 'ideal_min' => 0, 'ideal_max' => 0, 'crit_max' => 0],
+                'water_level_cm' => ['crit_min' => 0],
+            ],
+            'heater' => ['mode' => 'manual', 'on_below_c' => 0, 'off_above_c' => 0],
+            'filter' => ['mode' => 'manual', 'on_min' => 0, 'every_h' => 0],
+            'feeder' => [
+                'max_per_day' => 0,
+                'min_gap_min' => 0,
+                'max_duration_s' => 0,
+                'schedules' => [],
+            ],
+            'tz_offset_min' => 420,
+        ]);
     }
 }

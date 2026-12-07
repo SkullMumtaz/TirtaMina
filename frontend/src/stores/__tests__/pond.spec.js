@@ -6,6 +6,7 @@ import { useAlertsStore } from '../alerts';
 const mockPondsApi = vi.hoisted(() => ({
   list: vi.fn(),
   getLatest: vi.fn(),
+  remove: vi.fn(),
 }));
 
 vi.mock('@/api/ponds', () => ({
@@ -105,6 +106,32 @@ describe('usePondStore', () => {
     store.latest = { pond: { id: 7 } };
     mockPondsApi.list.mockResolvedValueOnce({ data: [] });
     await store.fetchPonds();
+    expect(store.selectedPondId).toBeNull();
+    expect(store.latest).toBeNull();
+    expect(localStorage.getItem('tm_pond_id')).toBeNull();
+  });
+
+  it('deletes active pond and switches to remaining pond or clears state when none remain', async () => {
+    mockPondsApi.list.mockResolvedValueOnce({
+      data: [
+        { id: 1, name: 'Nila 1' },
+        { id: 2, name: 'Gurami 1' },
+      ],
+    });
+    mockPondsApi.remove.mockResolvedValue({ message: 'Kolam berhasil dihapus.' });
+
+    const store = usePondStore();
+    await store.fetchPonds();
+    expect(store.selectedPondId).toBe(1);
+
+    await store.deletePond(1);
+    expect(mockPondsApi.remove).toHaveBeenCalledWith(1);
+    expect(store.ponds).toEqual([{ id: 2, name: 'Gurami 1' }]);
+    expect(store.selectedPondId).toBe(2);
+    expect(localStorage.getItem('tm_pond_id')).toBe('2');
+
+    await store.deletePond(2);
+    expect(store.ponds).toEqual([]);
     expect(store.selectedPondId).toBeNull();
     expect(store.latest).toBeNull();
     expect(localStorage.getItem('tm_pond_id')).toBeNull();

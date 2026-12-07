@@ -102,6 +102,26 @@ export const usePondStore = defineStore('pond', () => {
     }
   }
 
+  async function deletePond(pondId) {
+    const numId = Number(pondId);
+    await pondsApi.remove(numId);
+
+    ponds.value = ponds.value.filter((p) => p.id !== numId);
+    if (latest.value?.pond?.id === numId) {
+      latest.value = null;
+    }
+
+    if (ponds.value.length) {
+      if (selectedPondId.value === numId || !ponds.value.some((p) => p.id === selectedPondId.value)) {
+        selectPond(ponds.value[0].id);
+      }
+    } else {
+      selectedPondId.value = null;
+      latest.value = null;
+      writeSavedPondId(null);
+    }
+  }
+
   function reset() {
     ponds.value = [];
     selectedPondId.value = null;
@@ -124,6 +144,7 @@ export const usePondStore = defineStore('pond', () => {
     fetchPonds,
     fetchLatest,
     updatePondData,
+    deletePond,
     reset,
   };
 });

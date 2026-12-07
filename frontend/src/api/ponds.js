@@ -5,16 +5,16 @@ export const pondsApi = {
     return http.get('/ponds', options);
   },
 
-  verifyDevice(payload, options = {}) {
-    return http.post('/devices/verify', payload, options);
-  },
-
   create(payload, options = {}) {
     return http.post('/ponds', payload, options);
   },
 
   update(pondId, payload, options = {}) {
     return http.patch(`/ponds/${pondId}`, payload, options);
+  },
+
+  remove(pondId, options = {}) {
+    return http.delete(`/ponds/${pondId}`, options);
   },
 
   getLatest(pondId, options = {}) {

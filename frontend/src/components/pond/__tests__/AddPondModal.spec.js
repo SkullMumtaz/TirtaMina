@@ -6,7 +6,6 @@ import AddPondModal from '../AddPondModal.vue';
 const mockPondsApi = vi.hoisted(() => ({
   list: vi.fn(),
   getLatest: vi.fn(),
-  verifyDevice: vi.fn(),
   create: vi.fn(),
 }));
 
@@ -26,7 +25,7 @@ describe('AddPondModal', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     localStorage.clear();
-    vi.clearAllMocks();
+    vi.resetAllMocks();
     mockPondsApi.list.mockResolvedValue({
       data: [{ id: 10, name: 'Kolam Baru', species_id: 1 }],
     });
@@ -47,72 +46,52 @@ describe('AddPondModal', () => {
       },
     });
 
-  it('shows Indonesian error when device verification fails', async () => {
-    mockPondsApi.verifyDevice.mockRejectedValueOnce({
-      message: 'Perangkat sedang offline atau belum mengirim sinyal dalam 60 detik terakhir.',
-    });
-
+  it('renders pond detail form directly without device verification step', () => {
     const wrapper = mountModal();
 
-    await wrapper.find('#claim-device-code').setValue('tm-01');
-    await wrapper.find('#claim-code').setValue('ABCD1234');
-    await wrapper.find('form').trigger('submit');
-    await flushPromises();
-
-    expect(mockPondsApi.verifyDevice).toHaveBeenCalledWith({
-      device_code: 'tm-01',
-      claim_code: 'ABCD1234',
-    });
-    expect(wrapper.text()).toContain('Tidak Terhubung');
-    expect(wrapper.text()).toContain('Perangkat sedang offline');
+    expect(wrapper.text()).toContain('Tambah Kolam');
+    expect(wrapper.text()).not.toContain('Verifikasi Perangkat');
+    expect(wrapper.find('#claim-device-code').exists()).toBe(false);
+    expect(wrapper.find('#claim-code').exists()).toBe(false);
+    expect(wrapper.find('#new-pond-name').exists()).toBe(true);
+    expect(wrapper.find('#new-pond-species').exists()).toBe(true);
   });
 
-  it('completes 2-step verification and pond creation flow and reveals one-time token', async () => {
-    mockPondsApi.verifyDevice.mockResolvedValueOnce({
-      ok: true,
-      message: 'Perangkat terhubung dan siap diklaim.',
-      device: {
-        device_code: 'tm-02',
-        name: 'ESP32 Kolam 2',
-        is_online: true,
-      },
-    });
-
+  it('creates pond directly on submit and closes modal', async () => {
     mockPondsApi.create.mockResolvedValueOnce({
-      data: { id: 10, name: 'Kolam Baru', species_id: 1 },
-      pond: { id: 10, name: 'Kolam Baru', species_id: 1 },
-      device_token: 'one-time-token-xyz',
+      data: { id: 10, name: 'Kolam Baru', species_id: 2 },
+      pond: { id: 10, name: 'Kolam Baru', species_id: 2 },
     });
 
     const wrapper = mountModal();
 
-    // Step 1: Verify
-    await wrapper.find('#claim-device-code').setValue('tm-02');
-    await wrapper.find('#claim-code').setValue('CLAIM999');
-    await wrapper.find('form').trigger('submit');
-    await flushPromises();
-
-    expect(wrapper.text()).toContain('Terhubung');
-    expect(wrapper.text()).toContain('Perangkat terhubung dan siap diklaim.');
-
-    const nextBtn = wrapper.findAll('button').find((b) => b.text().includes('Lanjut ke Detail Kolam'));
-    expect(nextBtn).toBeTruthy();
-    await nextBtn.trigger('click');
-
-    // Step 2: Pond name + species
     await wrapper.find('#new-pond-name').setValue('Kolam Baru');
-    await wrapper.find('#new-pond-species').setValue('1');
+    await wrapper.find('#new-pond-species').setValue('2');
     await wrapper.find('form').trigger('submit');
     await flushPromises();
 
     expect(mockPondsApi.create).toHaveBeenCalledWith({
-      device_code: 'tm-02',
-      claim_code: 'CLAIM999',
       name: 'Kolam Baru',
-      species_id: 1,
+      species_id: 2,
     });
     expect(mockPondsApi.list).toHaveBeenCalledTimes(1);
     expect(wrapper.emitted('created')).toBeTruthy();
-    expect(wrapper.text()).toContain('one-time-token-xyz');
+    expect(wrapper.emitted('close')).toBeTruthy();
+  });
+
+  it('shows Indonesian error and stays open when pond creation fails', async () => {
+    mockPondsApi.create.mockRejectedValueOnce({
+      message: 'Gagal membuat kolam.',
+    });
+
+    const wrapper = mountModal();
+
+    await wrapper.find('#new-pond-name').setValue('Kolam Gagal');
+    await wrapper.find('#new-pond-species').setValue('1');
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('Gagal membuat kolam.');
+    expect(wrapper.emitted('close')).toBeFalsy();
   });
 });

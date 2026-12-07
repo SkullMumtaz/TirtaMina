@@ -40,13 +40,5 @@ class AppServiceProvider extends ServiceProvider
 
             return Limit::perMinute(5)->by('pond:'.$pondKey);
         });
-
-        RateLimiter::for('device-verify', function (Request $request) {
-            return Limit::perMinute(10)->by((string) ($request->user()?->id ?: $request->ip()));
-        });
-
-        RateLimiter::for('pond-claim', function (Request $request) {
-            return Limit::perMinute(5)->by((string) ($request->user()?->id ?: $request->ip()));
-        });
     }
 }

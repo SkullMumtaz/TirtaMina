@@ -5,7 +5,7 @@ const props = defineProps({
   variant: {
     type: String,
     default: 'primary',
-    validator: (v) => ['primary', 'secondary', 'danger', 'ghost'].includes(v),
+    validator: (v) => ['primary', 'secondary', 'danger', 'danger-outline', 'ghost'].includes(v),
   },
   size: {
     type: String,
@@ -24,6 +24,8 @@ const variantClasses = computed(() => {
       return 'border border-secondary-fixed-dim bg-transparent text-on-surface hover:bg-secondary-container/25';
     case 'danger':
       return 'bg-danger text-white hover:bg-danger/90';
+    case 'danger-outline':
+      return 'border border-danger bg-transparent text-danger hover:bg-error-container/50';
     case 'ghost':
       return 'bg-transparent text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface';
     default:

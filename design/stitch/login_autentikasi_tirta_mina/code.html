@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Masuk - Tirta Mina | Monitoring Akuakultur Cerdas</title>
+
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary": "#ffffff",
+            "on-secondary-fixed": "#001f2a",
+            "primary-fixed": "#d2e4ff",
+            "on-tertiary": "#ffffff",
+            "surface-container-low": "#eef4ff",
+            "background": "#F2EFE7",
+            "secondary-fixed-dim": "#66A3BF",
+            "surface-dim": "#c7dcf8",
+            "on-tertiary-container": "#d2e9e5",
+            "surface-container-high": "#dbe9ff",
+            "on-background": "#061d32",
+            "outline": "#727781",
+            "on-primary-fixed-variant": "#01497f",
+            "surface": "#F2EFE7",
+            "on-primary-container": "#d5e5ff",
+            "on-secondary-container": "#20647e",
+            "inverse-primary": "#a0c9ff",
+            "on-tertiary-fixed-variant": "#364b48",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#b4cbc7",
+            "surface-container-highest": "#d1e4ff",
+            "on-surface-variant": "#42474f",
+            "on-surface": "#061d32",
+            "on-primary-fixed": "#001c37",
+            "surface-variant": "#d1e4ff",
+            "on-error": "#ffffff",
+            "primary-container": "#3368a0",
+            "tertiary-fixed": "#d0e7e3",
+            "on-secondary-fixed-variant": "#004d64",
+            "on-primary": "#ffffff",
+            "surface-bright": "#F2EFE7",
+            "secondary": "#22657f",
+            "error-container": "#ffdad6",
+            "tertiary-container": "#556a67",
+            "secondary-fixed": "#bee9ff",
+            "secondary-container": "#C8DFDB",
+            "surface-container-lowest": "#ffffff",
+            "on-error-container": "#93000a",
+            "primary-fixed-dim": "#a0c9ff",
+            "outline-variant": "#c2c7d1",
+            "inverse-on-surface": "#eaf1ff",
+            "on-tertiary-fixed": "#0a1f1d",
+            "surface-tint": "#2a6198",
+            "primary": "#115086",
+            "inverse-surface": "#1e3248",
+            "tertiary": "#3d524f",
+            "surface-container": "#e5eeff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "gutter": "1.25rem",
+            "space-md": "1rem",
+            "gutter-desktop": "1.5rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "margin-desktop": "2rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Plus Jakarta Sans"],
+            "metric-stat": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "display-lg": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-lg": ["0.875rem", { "lineHeight": "1.25rem", "fontWeight": "600" }],
+            "metric-stat": ["2.25rem", { "lineHeight": "2.5rem", "fontWeight": "700" }],
+            "headline-sm": ["1.25rem", { "lineHeight": "1.75rem", "fontWeight": "600" }],
+            "body-md": ["1rem", { "lineHeight": "1.5rem", "fontWeight": "400" }],
+            "headline-lg": ["2rem", { "lineHeight": "2.5rem", "fontWeight": "600" }],
+            "body-sm": ["0.875rem", { "lineHeight": "1.25rem", "fontWeight": "400" }],
+            "display-lg": ["3rem", { "lineHeight": "3.5rem", "fontWeight": "700" }],
+            "headline-md": ["1.5rem", { "lineHeight": "2rem", "fontWeight": "600" }],
+            "label-md": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "600" }],
+            "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "fontWeight": "500" }],
+            "body-lg": ["1.125rem", { "lineHeight": "1.75rem", "fontWeight": "400" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      line-height: 1;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .custom-shadow-soft {
+      box-shadow: 0 4px 20px -2px rgba(27, 47, 69, 0.05), 0 2px 6px -1px rgba(27, 47, 69, 0.03);
+    }
+    .custom-shadow-elevated {
+      box-shadow: 0 16px 36px -6px rgba(51, 104, 160, 0.12), 0 4px 12px -2px rgba(27, 47, 69, 0.04);
+    }
+  </style>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col justify-between selection:bg-secondary-container selection:text-on-secondary-container">
+
+<main class="w-full flex-grow flex items-stretch">
+<div class="w-full flex flex-col lg:flex-row min-h-screen">
+
+<section class="lg:w-[56%] bg-surface-container-low relative p-8 lg:p-14 flex flex-col justify-between overflow-hidden border-r border-outline-variant/30">
+
+<div class="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-secondary-container/30 blur-3xl pointer-events-none"></div>
+<div class="absolute bottom-10 right-0 w-80 h-80 rounded-full bg-primary-fixed/40 blur-3xl pointer-events-none"></div>
+<div class="absolute top-1/2 left-1/3 w-64 h-64 rounded-full bg-tertiary-fixed/30 blur-2xl pointer-events-none"></div>
+
+<div class="relative z-10">
+<div class="flex items-center gap-3.5 mb-8">
+<div class="w-12 h-12 rounded-xl bg-primary-container text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-3xl" data-icon="water" style="font-variation-settings: 'FILL' 1;">water</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm font-bold text-primary tracking-tight">Tirta Mina</span>
+<span class="bg-tertiary-fixed text-on-tertiary-fixed text-label-sm font-label-sm px-2.5 py-0.5 rounded-full uppercase tracking-wider">IoT v2.4</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant font-medium">Sistem Monitoring &amp; Otomasi Akuakultur Cerdas</p>
+</div>
+</div>
+
+<div class="max-w-xl mt-6">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container text-primary text-label-md font-label-md mb-4 border border-outline-variant/40">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span>Platform Terkoneksi Budidaya Ikan Tawar Nasional</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight text-balance leading-tight">
+              Kendali Kualitas Air Kolam dalam Genggaman Petambak.
+            </h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-3 leading-relaxed">
+              Pantau keasaman (pH), suhu mikro, dan kendalikan heater, filter, serta pemberi pakan otomatis secara presisi dari mana saja tanpa rasa was-was.
+            </p>
+</div>
+</div>
+
+<div class="relative z-10 my-8 space-y-3.5 max-w-xl">
+
+<div class="bg-surface-container-lowest/90 backdrop-blur-md rounded-xl p-4 border border-outline-variant/40 custom-shadow-soft flex items-center justify-between transition-all hover:border-secondary">
+<div class="flex items-center gap-3.5">
+<div class="relative flex items-center justify-center w-10 h-10 rounded-lg bg-surface-container text-secondary">
+<span class="material-symbols-outlined text-2xl" data-icon="hub">hub</span>
+<span class="absolute -top-1 -right-1 flex h-3 w-3">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-secondary"></span>
+</span>
+</div>
+<div>
+<h2 class="font-label-lg text-label-lg text-on-surface">2 Kolam Aktif Terhubung</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Kolam Nila, Kolam Gurami</p>
+</div>
+</div>
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-on-secondary-container font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-base" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span>Sinkron</span>
+</div>
+</div>
+
+<div class="bg-surface-container-lowest/90 backdrop-blur-md rounded-xl p-4 border border-outline-variant/40 custom-shadow-soft">
+<div class="flex items-center justify-between pb-3 mb-3 border-b border-outline-variant/20">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-xl" data-icon="sensors">sensors</span>
+<span class="font-label-md text-label-md text-on-surface">Sensor Telemetri 24/7 (Real-time Probe)</span>
+</div>
+<span class="text-label-sm font-label-sm text-secondary flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span> Diperbarui 3 dtk lalu
+              </span>
+</div>
+<div class="grid grid-cols-3 gap-3">
+<div class="bg-surface-container-low/70 rounded-lg p-2.5 border border-outline-variant/20">
+<div class="flex items-center justify-between text-on-surface-variant text-label-sm font-label-sm mb-1">
+<span>pH Air</span>
+<span class="text-secondary font-semibold">Normal</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">7.2</span>
+<span class="font-body-sm text-body-sm text-outline">pH</span>
+</div>
+</div>
+<div class="bg-surface-container-low/70 rounded-lg p-2.5 border border-outline-variant/20">
+<div class="flex items-center justify-between text-on-surface-variant text-label-sm font-label-sm mb-1">
+<span>Suhu Air</span>
+<span class="text-secondary font-semibold">Optimal</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">28.4</span>
+<span class="font-body-sm text-body-sm text-outline">°C</span>
+</div>
+</div>
+<div class="bg-surface-container-low/70 rounded-lg p-2.5 border border-outline-variant/20"><div class="flex items-center justify-between text-on-surface-variant text-label-sm font-label-sm mb-1"><span>Ketinggian Air</span><span class="text-secondary font-semibold">Normal</span></div><div class="flex items-baseline gap-1"><span class="font-headline-sm text-headline-sm font-bold text-on-surface">82</span><span class="font-body-sm text-body-sm text-outline">cm</span><span class="text-label-sm font-label-sm text-outline font-mono ml-1">(JSN-SR04T)</span></div></div>
+</div>
+</div>
+
+<div class="bg-surface-container-lowest/90 backdrop-blur-md rounded-xl p-4 border border-outline-variant/40 custom-shadow-soft flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-2xl" data-icon="schedule">schedule</span>
+</div>
+<div>
+<h3 class="font-label-lg text-label-lg text-on-surface">Otomasi Pakan &amp; Sirkulasi Cerdas</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">ESP32 Gateway • Auto-feeder Servo aktif jam 16:30 WIB</p>
+</div>
+</div>
+<span class="text-label-sm font-label-sm px-2.5 py-1 rounded bg-surface-container text-primary font-medium">Siap Beroperasi</span>
+</div>
+</div>
+
+<div class="relative z-10 pt-4 border-t border-outline-variant/30">
+<div class="flex items-start gap-3.5 mb-4">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined text-2xl" data-icon="format_quote">format_quote</span>
+</div>
+<div>
+<p class="font-body-sm text-body-sm text-on-surface italic leading-relaxed">
+                "Sejak menggunakan Tirta Mina, kematian benih nila berkurang 40% dan pakan lebih hemat terukur. Kolam terpantau meski saya sedang di pasar ikan."
+              </p>
+<div class="flex items-center gap-2 mt-1">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Pak Slamet</span>
+<span class="text-outline text-label-sm">•</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Ketua Kelompok Tani Mina Jaya, Sleman</span>
+</div>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-between text-label-sm font-label-sm text-on-surface-variant pt-3 border-t border-outline-variant/20 gap-2">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm text-secondary" data-icon="verified">verified</span>
+              Terintegrasi Standar SNI 7550:2009 Budidaya Ikan Tawar
+            </span>
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm text-secondary" data-icon="domain_verification">domain_verification</span>
+              Sertifikasi IoT Kementerian KKP
+            </span>
+</div>
+</div>
+</section>
+
+<section class="lg:w-[44%] bg-surface-container-lowest flex flex-col justify-center px-8 lg:px-14 py-12 relative">
+
+<div class="absolute top-6 left-8 right-8 lg:left-14 lg:right-14 flex items-center justify-between">
+
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant/30 text-label-sm font-label-sm text-on-surface">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-mono text-outline">Node Gateway ESP32:</span>
+<span class="font-semibold text-secondary">Online 12ms</span>
+</div>
+
+<div class="inline-flex items-center rounded-lg p-0.5 bg-surface-container border border-outline-variant/30">
+<button class="px-2.5 py-1 rounded font-label-sm text-label-sm bg-surface-container-lowest text-primary font-bold shadow-xs" type="button">ID</button>
+<button class="px-2.5 py-1 rounded font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface" type="button">EN</button>
+</div>
+</div>
+<div class="w-full max-w-md mx-auto pt-6">
+
+<div class="mb-6">
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight">Selamat Datang Kembali</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1.5 leading-relaxed">
+              Masuk ke akun Tirta Mina untuk memantau sensor dan mengatur jadwal aktuator kolam Anda.
+            </p>
+</div>
+
+<div class="bg-surface-container-low p-1 rounded-xl mb-6 flex gap-1 border border-outline-variant/30">
+<button class="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-label-sm font-label-sm font-semibold bg-surface-container-lowest text-primary shadow-sm transition-all" id="roleFarmerBtn" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="phishing">phishing</span>
+<span>Petambak / Pengelola Kolam</span>
+</button>
+<button class="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-label-sm font-label-sm font-medium text-on-surface-variant hover:text-on-surface transition-all" id="roleTechBtn" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="engineering">engineering</span>
+<span>Teknisi / Penyuluh Lapangan</span>
+</button>
+</div>
+
+<form class="space-y-4" onsubmit="event.preventDefault(); window.location.href='#';">
+
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-1.5 font-semibold" for="identifierInput">Email atau Username Pengguna</label>
+<div class="relative rounded-lg">
+<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-outline">
+<span class="material-symbols-outlined text-xl" data-icon="phone_iphone">phone_iphone</span>
+</div>
+<input class="w-full pl-10 pr-4 py-2.5 text-body-sm font-body-sm text-on-surface placeholder:text-outline-variant bg-surface-container-lowest border border-outline-variant rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-primary-container transition-all" id="identifierInput" name="identifier" placeholder="contoh: petambak_jaya atau petambak@tirtamina.id" required="" type="text"/>
+</div>
+<p class="mt-1 text-label-sm font-label-sm text-outline">Gunakan kredensial yang terdaftar di kelompok tani</p>
+</div>
+
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<label class="block font-label-md text-label-md text-on-surface font-semibold" for="passwordInput">
+                  Kata Sandi
+                </label>
+<a class="font-label-sm text-label-sm text-primary hover:underline font-semibold" href="#lupa-sandi">
+                  Lupa Kata Sandi?
+                </a>
+</div>
+<div class="relative rounded-lg">
+<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-outline">
+<span class="material-symbols-outlined text-xl" data-icon="lock">lock</span>
+</div>
+<input class="w-full pl-10 pr-10 py-2.5 text-body-sm font-body-sm text-on-surface placeholder:text-outline-variant bg-surface-container-lowest border border-outline-variant rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-primary-container transition-all" id="passwordInput" name="password" placeholder="Masukkan kata sandi" required="" type="password"/>
+<button aria-label="Tampilkan atau sembunyikan kata sandi" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-outline hover:text-on-surface" onclick="togglePasswordVisibility()" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="visibility" id="pwdIcon">visibility</span>
+</button>
+</div>
+</div>
+
+<div class="flex items-center justify-between pt-1">
+<label class="flex items-center gap-2 cursor-pointer select-none">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-secondary border-outline-variant focus:ring-offset-0 bg-surface-container-lowest" name="remember_device" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Ingat perangkat ini selama 30 hari</span>
+</label>
+</div>
+
+<button class="w-full mt-2 py-3 px-4 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 hover:bg-primary transition-all duration-150 ease-in-out shadow-sm active:scale-[0.99]" type="submit">
+<span>Masuk ke Dashboard Kolam</span>
+<span class="material-symbols-outlined text-xl" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</form>
+
+<div class="relative my-6">
+<div class="absolute inset-0 flex items-center">
+<div class="w-full border-t border-outline-variant/30"></div>
+</div>
+<div class="relative flex justify-center text-label-sm font-label-sm">
+<span class="px-3 bg-surface-container-lowest text-on-surface-variant">atau masuk cepat dengan</span>
+</div>
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+<button class="flex items-center justify-center gap-2.5 py-2.5 px-3 rounded-lg border border-outline-variant hover:border-secondary bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-md text-label-md transition-all" type="button"><span class="material-symbols-outlined text-xl text-secondary" data-icon="mail">mail</span><span class="font-semibold">Kode OTP Email</span></button>
+
+<button class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border border-outline-variant hover:border-secondary bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-md text-label-md transition-all" type="button">
+<svg class="w-4 h-4" viewbox="0 0 24 24">
+<path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path>
+<path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path>
+<path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"></path>
+<path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"></path>
+</svg>
+<span class="font-semibold">Google</span>
+</button>
+</div>
+
+<div class="mt-8 text-center bg-surface-container-low/60 rounded-xl p-3.5 border border-outline-variant/30">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Belum terdaftar di sistem Tirta Mina? 
+              <br class="hidden sm:inline"/>
+<a class="text-primary font-semibold hover:underline" href="#bantuan-kelompok-tani">Hubungi Ketua Kelompok Tani</a> 
+              atau 
+              <a class="text-secondary font-semibold hover:underline" href="#daftar-baru">Daftar Akun Baru</a>.
+            </p>
+</div>
+
+<div class="mt-4 flex items-center justify-center gap-1.5 text-label-sm font-label-sm text-outline">
+<span class="material-symbols-outlined text-base" data-icon="support_agent">support_agent</span>
+<span>Pusat Bantuan Teknis Budidaya: 0800-1-TIRTA (Bebas Pulsa)</span>
+</div>
+</div>
+</section>
+</div>
+</main>
+
+<script>
+    function togglePasswordVisibility() {
+      const pwdInput = document.getElementById('passwordInput');
+      const pwdIcon = document.getElementById('pwdIcon');
+      if (pwdInput.type === 'password') {
+        pwdInput.type = 'text';
+        pwdIcon.innerText = 'visibility_off';
+      } else {
+        pwdInput.type = 'password';
+        pwdIcon.innerText = 'visibility';
+      }
+    }
+
+    const roleFarmer = document.getElementById('roleFarmerBtn');
+    const roleTech = document.getElementById('roleTechBtn');
+
+    roleFarmer.addEventListener('click', () => {
+      roleFarmer.className = "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-label-sm font-label-sm font-semibold bg-surface-container-lowest text-primary shadow-sm transition-all";
+      roleTech.className = "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-label-sm font-label-sm font-medium text-on-surface-variant hover:text-on-surface transition-all";
+    });
+
+    roleTech.addEventListener('click', () => {
+      roleTech.className = "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-label-sm font-label-sm font-semibold bg-surface-container-lowest text-primary shadow-sm transition-all";
+      roleFarmer.className = "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-label-sm font-label-sm font-medium text-on-surface-variant hover:text-on-surface transition-all";
+    });
+  </script>
+</body></html>

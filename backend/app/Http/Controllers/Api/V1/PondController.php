@@ -9,17 +9,15 @@ use App\Http\Resources\PondResource;
 use App\Http\Resources\ReadingResource;
 use App\Http\Resources\SpeciesThresholdResource;
 use App\Models\ActuatorState;
+use App\Models\Device;
 use App\Models\Pond;
 use App\Models\Species;
 use App\Services\ConfigPublisher;
-use App\Services\DeviceClaimService;
 use App\Services\StatusEvaluator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
@@ -37,7 +35,6 @@ class PondController extends Controller
 
     public function __construct(
         private readonly StatusEvaluator $evaluator,
-        private readonly DeviceClaimService $claimService,
     ) {}
 
     public function index(Request $request): AnonymousResourceCollection
@@ -57,13 +54,11 @@ class PondController extends Controller
         return PondResource::collection($query->orderBy('id')->get());
     }
 
-    public function store(Request $request, ConfigPublisher $publisher): JsonResponse
+    public function store(Request $request): JsonResponse
     {
         $this->authorize('create', Pond::class);
 
         $validated = $request->validate([
-            'device_code' => ['required', 'string', 'max:64'],
-            'claim_code' => ['required', 'string', 'max:64'],
             'name' => ['required', 'string', 'max:100'],
             'species_id' => ['required_without:species', 'nullable', 'integer', 'exists:species,id'],
             'species' => ['required_without:species_id', 'nullable'],
@@ -104,25 +99,18 @@ class PondController extends Controller
             ]);
         }
 
-        $txResult = DB::transaction(function () use (
+        $pond = DB::transaction(function () use (
             $validated,
             $species,
             $user,
             $heaterOnBelow,
             $heaterOffAbove,
-        ): array {
-            $device = $this->claimService->findByCode($validated['device_code'], lock: true);
-            $failure = $this->claimService->validateClaimable($device, $validated['claim_code']);
-
-            if ($failure !== null) {
-                return ['failure' => $failure];
-            }
-
+        ): Pond {
             $pond = Pond::query()->create([
                 'owner_id' => $user->id,
                 'name' => trim($validated['name']),
                 'species_id' => $species->id,
-                'device_id' => $device->id,
+                'device_id' => null,
                 'heater_on_below_c' => $heaterOnBelow,
                 'heater_off_above_c' => $heaterOffAbove,
                 'filter_mode' => $validated['filter_mode'] ?? 'cycle',
@@ -146,36 +134,8 @@ class PondController extends Controller
 
             $pond->users()->syncWithoutDetaching([$user->id]);
 
-            $plainToken = Str::random(40);
-            $tokenHash = Hash::make($plainToken);
-
-            $device->forceFill([
-                'status' => 'claimed',
-                'pond_id' => $pond->id,
-                'claim_code_hash' => null,
-                'token_hash' => $tokenHash,
-                'device_token_hash' => $tokenHash,
-                'is_online' => true,
-            ])->save();
-
-            return [
-                'pond' => $pond,
-                'device_token' => $plainToken,
-            ];
+            return $pond;
         });
-
-        if (isset($txResult['failure'])) {
-            return $this->claimService->failureResponse($txResult['failure']);
-        }
-
-        /** @var Pond $pond */
-        $pond = $txResult['pond'];
-
-        try {
-            $publisher->publishForPond($pond);
-        } catch (\Throwable $e) {
-            report($e);
-        }
 
         $pond->load(['species.thresholds', 'device', 'actuatorStates']);
         $resource = PondResource::make($pond);
@@ -183,7 +143,6 @@ class PondController extends Controller
         return response()->json([
             'data' => $resource,
             'pond' => $resource,
-            'device_token' => $txResult['device_token'],
         ], Response::HTTP_CREATED);
     }
 
@@ -267,6 +226,37 @@ class PondController extends Controller
         $pond->load(['species.thresholds', 'device', 'actuatorStates']);
 
         return PondResource::make($pond);
+    }
+
+    public function destroy(Pond $pond, ConfigPublisher $publisher): JsonResponse
+    {
+        $this->authorize('delete', $pond);
+
+        $linkedDevices = Device::query()
+            ->where('pond_id', $pond->id)
+            ->when($pond->device_id, fn ($q) => $q->orWhere('id', $pond->device_id))
+            ->get();
+
+        DB::transaction(function () use ($pond, $linkedDevices): void {
+            // Cascade delete pond-owned records via DB foreign keys and permanently remove linked device(s).
+            $pond->delete();
+
+            foreach ($linkedDevices as $device) {
+                $device->delete();
+            }
+        });
+
+        foreach ($linkedDevices as $device) {
+            try {
+                $publisher->clearForDevice($device);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return response()->json([
+            'message' => 'Kolam berhasil dihapus.',
+        ]);
     }
 
     public function latest(Pond $pond): JsonResponse

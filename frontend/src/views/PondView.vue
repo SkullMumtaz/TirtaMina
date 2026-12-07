@@ -14,6 +14,7 @@ import EmptyState from '@/components/ui/EmptyState.vue';
 import ErrorState from '@/components/ui/ErrorState.vue';
 import StatusChip from '@/components/ui/StatusChip.vue';
 import AddPondModal from '@/components/pond/AddPondModal.vue';
+import DeletePondModal from '@/components/pond/DeletePondModal.vue';
 import PondSensorChart from '@/components/pond/PondSensorChart.vue';
 
 const ALL_METRICS = 'ph,water_temp_c,air_temp_c,humidity_pct,water_level_cm';
@@ -34,6 +35,7 @@ const latestError = ref('');
 const readingsLoading = ref(false);
 const readingsError = ref('');
 const addPondOpen = ref(false);
+const deletePondOpen = ref(false);
 
 let readingsAbort = null;
 let readingsSeq = 0;
@@ -142,6 +144,9 @@ watch(
   (newId, oldId) => {
     if (!newId) {
       polling.stop();
+      chartReadings.value = [];
+      latestError.value = '';
+      readingsError.value = '';
       return;
     }
     if (newId !== oldId) {
@@ -205,7 +210,7 @@ onUnmounted(() => {
       v-else-if="!pondStore.loadingPonds && !pondStore.ponds.length"
       icon="water"
       title="Belum ada kolam tersedia"
-      description="Belum ada kolam yang ditautkan ke akun Anda. Tambahkan kolam baru dengan mengklaim perangkat ESP32 yang aktif."
+      description="Belum ada kolam yang ditautkan ke akun Anda. Tambahkan kolam baru untuk mulai memantau budidaya."
     >
       <template #action>
         <AppButton variant="primary" @click="addPondOpen = true">
@@ -333,6 +338,16 @@ onUnmounted(() => {
               <AppIcon name="settings" :size="16" />
               <span>Pengaturan Kolam</span>
             </RouterLink>
+            <AppButton
+              v-if="activePond"
+              variant="danger-outline"
+              size="sm"
+              class="min-h-[44px] md:min-h-[40px] px-3.5 py-2"
+              @click="deletePondOpen = true"
+            >
+              <AppIcon name="delete" :size="16" />
+              <span>Hapus Kolam</span>
+            </AppButton>
           </div>
         </div>
 
@@ -588,6 +603,12 @@ onUnmounted(() => {
     <AddPondModal
       :open="addPondOpen"
       @close="addPondOpen = false"
+    />
+
+    <DeletePondModal
+      :open="deletePondOpen"
+      :pond="activePond"
+      @close="deletePondOpen = false"
     />
   </div>
 </template>

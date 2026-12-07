@@ -42,4 +42,9 @@ class PondPolicy
     {
         return $this->view($user, $pond);
     }
+
+    public function delete(User $user, Pond $pond): bool
+    {
+        return $this->view($user, $pond);
+    }
 }

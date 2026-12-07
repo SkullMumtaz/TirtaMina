@@ -37,12 +37,11 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
 
-        Route::post('/devices/verify', [DeviceController::class, 'verify'])->middleware('throttle:device-verify');
-
         Route::get('/ponds', [PondController::class, 'index']);
-        Route::post('/ponds', [PondController::class, 'store'])->middleware('throttle:pond-claim');
+        Route::post('/ponds', [PondController::class, 'store']);
         Route::get('/ponds/{pond}', [PondController::class, 'show']);
         Route::patch('/ponds/{pond}', [PondController::class, 'update']);
+        Route::delete('/ponds/{pond}', [PondController::class, 'destroy']);
         Route::get('/ponds/{pond}/latest', [PondController::class, 'latest']);
         Route::get('/ponds/{pond}/readings', [PondReadingController::class, 'index']);
         Route::get('/ponds/{pond}/readings/export', [PondReadingController::class, 'export']);
@@ -98,8 +97,7 @@ Route::prefix('v1')->group(function (): void {
 });
 
 Route::middleware('auth:sanctum')->group(function (): void {
-    Route::post('/devices/verify', [DeviceController::class, 'verify'])->middleware('throttle:device-verify');
-    Route::post('/ponds', [PondController::class, 'store'])->middleware('throttle:pond-claim');
+    Route::post('/ponds', [PondController::class, 'store']);
 });
 
 Route::middleware(['ingest.auth', 'throttle:ingest'])->group(function (): void {

@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Tirta Mina - Monitoring &amp; Kontrol Akuakultur Pintar</title>
+
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-container": "#C8DFDB",
+            "tertiary": "#3d524f",
+            "on-error": "#ffffff",
+            "on-primary-container": "#d5e5ff",
+            "surface-dim": "#c7dcf8",
+            "background": "#F2EFE7",
+            "on-tertiary-fixed-variant": "#364b48",
+            "secondary": "#22657f",
+            "surface-container-low": "#eef4ff",
+            "surface-variant": "#d1e4ff",
+            "on-secondary": "#ffffff",
+            "error-container": "#ffdad6",
+            "outline-variant": "#c2c7d1",
+            "surface": "#F2EFE7",
+            "primary": "#115086",
+            "on-secondary-fixed-variant": "#004d64",
+            "on-surface-variant": "#42474f",
+            "outline": "#727781",
+            "inverse-surface": "#1e3248",
+            "surface-container-high": "#dbe9ff",
+            "inverse-primary": "#a0c9ff",
+            "primary-fixed-dim": "#a0c9ff",
+            "on-background": "#061d32",
+            "primary-fixed": "#d2e4ff",
+            "on-primary-fixed": "#001c37",
+            "surface-container": "#e5eeff",
+            "on-secondary-container": "#20647e",
+            "on-primary-fixed-variant": "#01497f",
+            "on-tertiary-fixed": "#0a1f1d",
+            "tertiary-container": "#556a67",
+            "error": "#ba1a1a",
+            "tertiary-fixed": "#d0e7e3",
+            "surface-tint": "#2a6198",
+            "on-tertiary": "#ffffff",
+            "on-tertiary-container": "#d2e9e5",
+            "on-surface": "#061d32",
+            "secondary-fixed": "#bee9ff",
+            "surface-bright": "#F2EFE7",
+            "secondary-fixed-dim": "#66A3BF",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-fixed-dim": "#b4cbc7",
+            "surface-container-highest": "#d1e4ff",
+            "on-secondary-fixed": "#001f2a",
+            "primary-container": "#3368a0",
+            "inverse-on-surface": "#eaf1ff",
+            "on-primary": "#ffffff",
+            "on-error-container": "#93000a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "gutter": "1.25rem",
+            "space-sm": "0.5rem",
+            "margin-desktop": "2rem",
+            "margin": "1.5rem",
+            "gutter-desktop": "1.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "metric-stat": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "display-lg": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-sm": ["1.25rem", { "lineHeight": "1.75rem", "fontWeight": "600" }],
+            "headline-md": ["1.5rem", { "lineHeight": "2rem", "fontWeight": "600" }],
+            "body-sm": ["0.875rem", { "lineHeight": "1.25rem", "fontWeight": "400" }],
+            "body-lg": ["1.125rem", { "lineHeight": "1.75rem", "fontWeight": "400" }],
+            "label-md": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "600" }],
+            "metric-stat": ["2.25rem", { "lineHeight": "2.5rem", "fontWeight": "700" }],
+            "body-md": ["1rem", { "lineHeight": "1.5rem", "fontWeight": "400" }],
+            "display-lg": ["3rem", { "lineHeight": "3.5rem", "fontWeight": "700" }],
+            "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "fontWeight": "500" }],
+            "label-lg": ["0.875rem", { "lineHeight": "1.25rem", "fontWeight": "600" }],
+            "headline-lg": ["2rem", { "lineHeight": "2.5rem", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      background-color: #F2EFE7;
+      color: #061d32;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .custom-card-shadow {
+      box-shadow: 0 4px 20px -2px rgba(27, 47, 69, 0.04), 0 2px 6px -1px rgba(27, 47, 69, 0.02);
+    }
+    .custom-hover-shadow:hover {
+      box-shadow: 0 10px 25px -4px rgba(51, 104, 160, 0.08), 0 4px 10px -2px rgba(27, 47, 69, 0.03);
+    }
+    /* Smooth toggle animation */
+    .toggle-checkbox:checked {
+      right: 0;
+      border-color: #3368a0;
+    }
+    .toggle-checkbox:checked + .toggle-label {
+      background-color: #3368a0;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col antialiased selection:bg-secondary-container selection:text-on-secondary-container">
+
+<aside class="fixed top-0 left-0 h-screen w-64 z-40 bg-surface-container-lowest border-r border-outline-variant/30 shadow-sm flex flex-col justify-between p-4">
+
+<div class="space-y-6">
+<div class="flex items-center gap-3 px-2 pt-2">
+<div class="w-10 h-10 rounded-xl bg-primary-container text-on-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-2xl" data-icon="water" style="font-variation-settings: 'FILL' 1;">water</span>
+</div>
+<div>
+<h1 class="text-headline-sm font-headline-sm font-bold text-primary tracking-tight leading-tight">Tirta Mina</h1>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Monitoring Akuakultur</p>
+</div>
+</div>
+
+<nav class="space-y-1">
+
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-surface-container text-primary font-semibold transition-all" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="dashboard" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="text-label-lg font-label-lg">Dashboard</span>
+</a>
+
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant font-medium hover:bg-surface-container-low hover:text-on-surface transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="water">water</span>
+<span class="text-label-lg font-label-lg">Kolam</span>
+</a>
+
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant font-medium hover:bg-surface-container-low hover:text-on-surface transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="schedule">schedule</span>
+<span class="text-label-lg font-label-lg">Kontrol &amp; Jadwal</span>
+</a>
+
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant font-medium hover:bg-surface-container-low hover:text-on-surface transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="history">history</span>
+<span class="text-label-lg font-label-lg">Riwayat</span>
+</a>
+
+<a class="flex items-center justify-between px-4 py-3 rounded-lg text-on-surface-variant font-medium hover:bg-surface-container-low hover:text-on-surface transition-all duration-150 ease-in-out" href="#">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-xl" data-icon="notifications">notifications</span>
+<span class="text-label-lg font-label-lg">Notifikasi</span>
+</div>
+<span class="px-2 py-0.5 text-label-sm font-label-sm rounded-full bg-error text-on-error font-bold">2</span>
+</a>
+
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant font-medium hover:bg-surface-container-low hover:text-on-surface transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="settings">settings</span>
+<span class="text-label-lg font-label-lg">Pengaturan</span>
+</a>
+</nav>
+</div>
+
+<div class="pt-4 border-t border-outline-variant/30">
+<div class="flex items-center gap-3 px-2 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container transition-all cursor-pointer">
+<div class="w-10 h-10 rounded-full bg-secondary-fixed text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl" data-icon="account_circle">account_circle</span>
+</div>
+<div class="min-w-0 flex-1">
+<p class="text-label-md font-label-md font-bold text-on-surface truncate">Pak Slamet</p>
+<p class="text-label-sm font-label-sm text-outline truncate">Kelompok Tani Mina Jaya</p>
+</div>
+<span class="material-symbols-outlined text-outline text-base" data-icon="more_vert">more_vert</span>
+</div>
+</div>
+</aside>
+
+<div class="ml-64 flex-1 flex flex-col min-w-0">
+
+<header class="sticky top-0 right-0 z-30 bg-surface-container-lowest border-b border-outline-variant/30 shadow-sm flex items-center justify-between h-16 px-space-xl max-w-full">
+<div class="flex items-center gap-6">
+<div>
+<h2 class="text-headline-sm font-headline-sm font-bold text-primary tracking-tight">Dashboard</h2>
+</div>
+
+<div class="relative inline-flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-secondary text-lg pointer-events-none" data-icon="pool">pool</span>
+<select class="pl-9 pr-8 py-1.5 bg-surface-container-low border border-outline-variant/40 rounded-full text-label-md font-label-md text-on-surface font-semibold focus:outline-none focus:ring-2 focus:ring-primary-container transition-all cursor-pointer appearance-none"><option selected="" value="nila">Kolam Nila</option>
+<option value="gurami">Kolam Gurami</option></select>
+<span class="material-symbols-outlined absolute right-2.5 text-on-surface-variant text-base pointer-events-none" data-icon="arrow_drop_down">arrow_drop_down</span>
+</div>
+
+<div class="hidden lg:flex items-center gap-2 px-3 py-1 bg-surface-container rounded-full text-label-sm font-label-sm text-secondary">
+<span class="w-2 h-2 rounded-full bg-tertiary-container animate-pulse"></span>
+<span>Online • Terhubung 2.4GHz</span>
+</div>
+</div>
+
+<div class="flex items-center gap-4">
+
+<div class="hidden xl:flex items-center gap-1.5 text-on-surface-variant text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-sm text-outline" data-icon="schedule">schedule</span>
+<span>Pembaruan Terakhir: 13 Nov 2026, 14:15 WIB</span>
+</div>
+
+<button aria-label="Notifikasi" class="relative p-2 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-2xl" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-error"></span>
+</button>
+<div class="h-6 w-px bg-outline-variant/40"></div>
+
+<div class="flex items-center gap-2 pl-1 cursor-pointer">
+<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-label-md">
+            PS
+          </div>
+<span class="hidden md:inline text-label-md font-label-md text-on-surface font-medium">Pak Slamet</span>
+</div>
+</div>
+</header>
+
+<main class="flex-1 p-space-xl space-y-6 max-w-[1600px] w-full mx-auto">
+
+<section>
+<div class="flex items-center justify-between mb-4">
+<div>
+<h3 class="text-headline-sm font-headline-sm font-bold text-on-surface">Status Parameter Kolam Nila</h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Real-time telemetri fisik &amp; biokimia air budidaya</p>
+</div>
+<span class="inline-flex items-center gap-1.5 text-label-md font-label-md text-primary font-semibold bg-surface-container px-3 py-1.5 rounded-full">
+<span class="material-symbols-outlined text-base" data-icon="sensors">sensors</span>
+            4 Node Sensor Sinkron
+          </span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-desktop">
+
+<div class="bg-surface-container-lowest rounded-xl p-5 border border-outline-variant/30 custom-card-shadow custom-hover-shadow transition-all flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="text-label-md font-label-md text-secondary font-semibold">pH Air</span>
+<span class="px-2.5 py-0.5 rounded-full text-label-sm font-label-sm font-semibold bg-secondary-fixed text-on-secondary-fixed flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  Normal
+                </span>
+</div>
+<div class="flex items-baseline gap-2 mb-1">
+<span class="text-metric-stat font-metric-stat text-on-surface font-bold">7.2</span>
+<span class="text-body-sm font-body-sm text-outline">pH</span>
+</div>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Rentang ideal: 6.5 – 8.0</p>
+</div>
+
+<div class="pt-4">
+<svg class="w-full h-10 overflow-visible" fill="none" viewbox="0 0 100 28">
+<path d="M0,18 Q15,10 30,16 T60,12 T85,15 L100,10" fill="none" stroke="#3368a0" stroke-linecap="round" stroke-width="2.5"></path>
+<circle cx="100" cy="10" fill="#3368a0" r="3.5"></circle>
+</svg>
+</div>
+</div>
+
+<div class="bg-surface-container-lowest rounded-xl p-5 border border-outline-variant/30 custom-card-shadow custom-hover-shadow transition-all flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="text-label-md font-label-md text-secondary font-semibold">Suhu Air</span>
+<span class="px-2.5 py-0.5 rounded-full text-label-sm font-label-sm font-semibold bg-secondary-fixed text-on-secondary-fixed flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  Normal
+                </span>
+</div>
+<div class="flex items-baseline gap-2 mb-1">
+<span class="text-metric-stat font-metric-stat text-on-surface font-bold">28.4</span>
+<span class="text-body-sm font-body-sm text-outline">°C</span>
+</div>
+<div class="flex items-center gap-1.5 text-label-sm font-label-sm">
+<span class="text-secondary font-semibold flex items-center">
+<span class="material-symbols-outlined text-sm" data-icon="trending_up">trending_up</span>
+                  +0.5°C
+                </span>
+<span class="text-outline">vs kemarin (ideal 26-30°C)</span>
+</div>
+</div>
+
+<div class="pt-4">
+<svg class="w-full h-10 overflow-visible" fill="none" viewbox="0 0 100 28">
+<path d="M0,20 Q20,24 40,16 T75,10 T100,8" fill="none" stroke="#22657f" stroke-linecap="round" stroke-width="2.5"></path>
+<circle cx="100" cy="8" fill="#22657f" r="3.5"></circle>
+</svg>
+</div>
+</div>
+
+<div class="bg-surface-container-lowest rounded-xl p-5 border border-outline-variant/30 custom-card-shadow custom-hover-shadow transition-all flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="text-label-md font-label-md text-secondary font-semibold">Kelembapan (DHT22)</span>
+<span class="px-2 py-0.5 rounded-full text-label-sm font-label-sm font-medium bg-surface-container text-primary flex items-center gap-1">
+                  DHT22 Aktif
+                </span>
+</div>
+<div class="flex items-baseline gap-2 mb-1">
+<span class="text-metric-stat font-metric-stat text-on-surface font-bold">68</span>
+<span class="text-body-sm font-body-sm text-outline">%</span>
+</div>
+<div class="flex items-center gap-1.5 text-label-sm font-label-sm">
+<span class="text-error font-medium flex items-center">
+<span class="material-symbols-outlined text-sm" data-icon="trending_down">trending_down</span>
+                  -2%
+                </span>
+<span class="text-outline">rata-rata • Suhu ruang 30.1°C</span>
+</div>
+</div>
+
+<div class="pt-4">
+<svg class="w-full h-10 overflow-visible" fill="none" viewbox="0 0 100 28">
+<path d="M0,8 Q25,12 50,18 T80,14 T100,22" fill="none" stroke="#3d524f" stroke-linecap="round" stroke-width="2.5"></path>
+<circle cx="100" cy="22" fill="#3d524f" r="3.5"></circle>
+</svg>
+</div>
+</div>
+
+<div class="bg-surface-container-lowest rounded-xl p-5 border border-outline-variant/30 custom-card-shadow custom-hover-shadow transition-all flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="text-label-md font-label-md text-secondary font-semibold">Ketinggian Air</span>
+<span class="px-2.5 py-0.5 rounded-full text-label-sm font-label-sm font-semibold bg-secondary-fixed text-on-secondary-fixed flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  Optimal
+                </span>
+</div>
+<div class="flex items-baseline gap-2 mb-1">
+<span class="text-metric-stat font-metric-stat text-on-surface font-bold">82</span>
+<span class="text-body-sm font-body-sm text-outline">cm</span>
+</div>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Batas aman 80 - 100 cm • Sensor HC-SR04</p>
+</div>
+
+<div class="pt-4">
+<svg class="w-full h-10 overflow-visible" fill="none" viewbox="0 0 100 28">
+<path d="M0,14 Q30,16 55,14 T80,12 T100,13" fill="none" stroke="#115086" stroke-linecap="round" stroke-width="2.5"></path>
+<circle cx="100" cy="13" fill="#115086" r="3.5"></circle>
+</svg>
+</div>
+</div>
+</div>
+</section>
+
+<section class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30 custom-card-shadow">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+<div>
+<h3 class="text-headline-sm font-headline-sm font-bold text-on-surface">Fluktuasi pH dan Suhu Air Kolam Nila</h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Korelasi stabilitas keasaman &amp; termal air selama pemantauan</p>
+</div>
+
+<div class="flex items-center bg-surface-container-low p-1 rounded-full border border-outline-variant/30 self-start sm:self-auto">
+<button class="px-4 py-1.5 rounded-full text-label-sm font-label-sm font-medium text-on-surface-variant hover:text-on-surface transition-all">1 Jam</button>
+<button class="px-4 py-1.5 rounded-full text-label-sm font-label-sm font-semibold bg-surface-container-lowest text-primary shadow-sm transition-all">24 Jam</button>
+<button class="px-4 py-1.5 rounded-full text-label-sm font-label-sm font-medium text-on-surface-variant hover:text-on-surface transition-all">7 Hari</button>
+</div>
+</div>
+
+<div class="w-full overflow-x-auto">
+<div class="min-w-[680px]">
+
+<svg class="w-full h-64 overflow-visible" fill="none" viewbox="0 0 800 240">
+<defs>
+<lineargradient id="idealBand" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#bee9ff" stop-opacity="0.35"></stop>
+<stop offset="100%" stop-color="#bee9ff" stop-opacity="0.08"></stop>
+</lineargradient>
+<lineargradient id="phFill" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#3368a0" stop-opacity="0.2"></stop>
+<stop offset="100%" stop-color="#3368a0" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+
+<line stroke="#c2c7d1" stroke-dasharray="4 4" stroke-opacity="0.3" x1="40" x2="780" y1="30" y2="30"></line>
+<line stroke="#c2c7d1" stroke-dasharray="4 4" stroke-opacity="0.3" x1="40" x2="780" y1="80" y2="80"></line>
+<line stroke="#c2c7d1" stroke-dasharray="4 4" stroke-opacity="0.3" x1="40" x2="780" y1="130" y2="130"></line>
+<line stroke="#c2c7d1" stroke-dasharray="4 4" stroke-opacity="0.3" x1="40" x2="780" y1="180" y2="180"></line>
+
+<rect fill="url(#idealBand)" height="85" rx="6" width="740" x="40" y="65"></rect>
+<text fill="#22657f" font-size="10" font-weight="600" text-anchor="end" x="770" y="77">ZONA OPTIMAL IKAN NILA</text>
+
+<text fill="#727781" font-size="11" text-anchor="end" x="30" y="34">8.0</text>
+<text fill="#727781" font-size="11" text-anchor="end" x="30" y="84">7.5</text>
+<text fill="#727781" font-size="11" text-anchor="end" x="30" y="134">7.0</text>
+<text fill="#727781" font-size="11" text-anchor="end" x="30" y="184">6.5</text>
+
+<path d="M50,140 Q110,130 180,125 T320,110 T460,98 T600,105 T740,112 L740,210 L50,210 Z" fill="url(#phFill)"></path>
+<path d="M50,140 C120,130 150,122 220,126 C290,130 330,105 400,108 C470,111 510,95 580,102 C650,109 690,115 740,112" fill="none" stroke="#115086" stroke-linecap="round" stroke-width="3"></path>
+
+<path d="M50,115 C110,125 170,140 240,135 C310,130 380,85 450,92 C520,99 590,75 660,82 C700,86 720,78 740,80" fill="none" stroke="#22657f" stroke-dasharray="6 3" stroke-linecap="round" stroke-width="2.5"></path>
+
+<circle cx="580" cy="102" fill="#ffffff" r="5" stroke="#115086" stroke-width="3"></circle>
+<circle cx="580" cy="88" fill="#ffffff" r="4" stroke="#22657f" stroke-width="2.5"></circle>
+
+<text fill="#727781" font-size="11" text-anchor="middle" x="50" y="225">14:00</text>
+<text fill="#727781" font-size="11" text-anchor="middle" x="180" y="225">18:00</text>
+<text fill="#727781" font-size="11" text-anchor="middle" x="320" y="225">22:00</text>
+<text fill="#727781" font-size="11" text-anchor="middle" x="460" y="225">02:00</text>
+<text fill="#727781" font-size="11" text-anchor="middle" x="600" y="225">06:00</text>
+<text fill="#727781" font-size="11" text-anchor="middle" x="740" y="225">10:00</text>
+</svg>
+</div>
+</div>
+
+<div class="flex flex-wrap items-center justify-between pt-4 mt-2 border-t border-outline-variant/30 text-label-sm font-label-sm">
+<div class="flex items-center gap-6">
+
+<div class="flex items-center gap-2">
+<span class="w-3.5 h-1 bg-primary rounded-full"></span>
+<span class="text-on-surface font-semibold">pH Air (Skala Kiri)</span>
+</div>
+
+<div class="flex items-center gap-2">
+<span class="w-3.5 h-1 bg-secondary rounded-full border-t border-dashed border-secondary"></span>
+<span class="text-on-surface font-semibold">Suhu Air (°C)</span>
+</div>
+
+<div class="flex items-center gap-2">
+<span class="w-3.5 h-3.5 rounded bg-secondary-container opacity-60"></span>
+<span class="text-on-surface-variant">Zona Ideal Budidaya</span>
+</div>
+</div>
+<div class="text-outline text-label-sm font-label-sm mt-2 sm:mt-0">
+            Nilai rata-rata 24 jam: pH 7.21 • Suhu 28.1°C
+          </div>
+</div>
+</section>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-desktop">
+
+<section class="lg:col-span-7 bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30 custom-card-shadow flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-5">
+<div>
+<h3 class="text-headline-sm font-headline-sm font-bold text-on-surface">Perangkat Kontrol IoT</h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Status relai otomasi dan eksekusi manual aktuator</p>
+</div>
+<span class="px-3 py-1 rounded-full bg-surface-container text-primary text-label-sm font-label-sm font-bold">Relai Aktif: 2/3</span>
+</div>
+
+<div class="space-y-3.5">
+
+<div class="flex items-center justify-between p-3.5 rounded-xl bg-surface-container-low border border-outline-variant/20 hover:border-outline-variant/40 transition-all">
+<div class="flex items-center gap-3.5">
+<div class="w-11 h-11 rounded-lg bg-surface-container text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl" data-icon="thermostat">thermostat</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h4 class="text-label-lg font-label-lg font-bold text-on-surface">Heater (Pemanas Air)</h4>
+<span class="px-2 py-0.2 rounded-full text-label-sm font-label-sm bg-secondary-fixed text-on-secondary-fixed font-semibold">Aktif</span>
+</div>
+<p class="text-label-sm font-label-sm text-outline">Daya 150W • Relai 1 • Target batas bawah: 27.5°C</p>
+</div>
+</div>
+
+<div class="flex items-center gap-2">
+<span class="text-label-sm font-label-sm font-semibold text-primary">Otomatis</span>
+<label class="relative inline-block w-11 h-6 cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+</div>
+
+<div class="flex items-center justify-between p-3.5 rounded-xl bg-surface-container-low border border-outline-variant/20 hover:border-outline-variant/40 transition-all">
+<div class="flex items-center gap-3.5">
+<div class="w-11 h-11 rounded-lg bg-surface-container text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl" data-icon="filter_alt">filter_alt</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h4 class="text-label-lg font-label-lg font-bold text-on-surface">Filter Air Utama</h4>
+<span class="px-2 py-0.2 rounded-full text-label-sm font-label-sm bg-secondary-fixed text-on-secondary-fixed font-semibold">Aktif</span>
+</div>
+<p class="text-label-sm font-label-sm text-outline">Siklus otomatis tiap 4 jam • Pompa 2 Submersible</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-label-sm font-label-sm font-semibold text-primary">Otomatis</span>
+<label class="relative inline-block w-11 h-6 cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+</div>
+
+<div class="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 rounded-xl bg-surface-container-low border border-outline-variant/20 hover:border-outline-variant/40 transition-all gap-3">
+<div class="flex items-center gap-3.5">
+<div class="w-11 h-11 rounded-lg bg-surface-container text-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl" data-icon="restaurant">restaurant</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h4 class="text-label-lg font-label-lg font-bold text-on-surface">Feeder (Pakan Otomatis)</h4>
+<span class="px-2 py-0.2 rounded-full text-label-sm font-label-sm bg-surface-container text-on-surface-variant font-semibold">Siaga</span>
+</div>
+<p class="text-label-sm font-label-sm text-outline">Estimasi 250g/3s • Jadwal berikutnya: 15:30 WIB</p>
+</div>
+</div>
+
+<button class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-primary-container text-on-primary text-label-md font-label-md font-semibold rounded-lg hover:bg-primary transition-all active:scale-[0.98] shadow-sm"><span class="material-symbols-outlined text-base" data-icon="bolt">bolt</span>
+                  Beri Pakan (3 Detik ~250g)</button>
+</div>
+
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-outline-variant/20 flex items-center justify-between text-label-sm font-label-sm text-outline">
+<span>Protokol MQTT: Broker Lokal (ESP32 Gateway)</span>
+<span class="flex items-center gap-1 text-primary cursor-pointer hover:underline">
+              Konfigurasi Pin Relai
+              <span class="material-symbols-outlined text-sm" data-icon="chevron_right">chevron_right</span>
+</span>
+</div>
+</section>
+
+<section class="lg:col-span-5 bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30 custom-card-shadow flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-5">
+<div>
+<h3 class="text-headline-sm font-headline-sm font-bold text-on-surface">Aktivitas &amp; Peringatan</h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Log otomatisasi dan intervensi pengguna</p>
+</div>
+<button class="text-label-sm font-label-sm text-primary font-semibold hover:underline">Lihat Semua</button>
+</div>
+
+<div class="relative pl-6 space-y-6 before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-outline-variant/40">
+
+<div class="relative group">
+<div class="absolute -left-6 top-0.5 w-4 h-4 rounded-full bg-secondary-container border-2 border-primary-container"></div>
+<div class="bg-surface-container-low/60 hover:bg-surface-container-low p-3.5 rounded-xl border border-outline-variant/20 transition-all">
+<div class="flex items-center justify-between mb-1">
+<span class="text-label-md font-label-md font-bold text-primary">Sistem Otomasi Aktuator</span>
+<span class="text-label-sm font-label-sm text-outline">10 menit lalu</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface">
+                    Menyalakan pemanas air secara mandiri karena suhu air kolam terdeteksi turun ke <strong>28.2°C</strong>.
+                  </p>
+</div>
+</div>
+
+<div class="relative group">
+<div class="absolute -left-6 top-0.5 w-4 h-4 rounded-full bg-surface-variant border-2 border-secondary"></div>
+<div class="bg-surface-container-low/60 hover:bg-surface-container-low p-3.5 rounded-xl border border-outline-variant/20 transition-all">
+<div class="flex items-center justify-between mb-1">
+<span class="text-label-md font-label-md font-bold text-on-surface">Intervensi Pengguna</span>
+<span class="text-label-sm font-label-sm text-outline">45 menit lalu</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface">
+<strong>Pak Slamet</strong> memperbarui mode kontrol siklus kolam menjadi <span class="text-primary font-medium">Otomatis Terjadwal</span>.
+                  </p>
+</div>
+</div>
+
+<div class="relative group">
+<div class="absolute -left-6 top-0.5 w-4 h-4 rounded-full bg-secondary-fixed border-2 border-tertiary"></div>
+<div class="bg-surface-container-low/60 hover:bg-surface-container-low p-3.5 rounded-xl border border-outline-variant/20 transition-all">
+<div class="flex items-center justify-between mb-1">
+<span class="text-label-md font-label-md font-bold text-tertiary">Sensor Telemetri</span>
+<span class="text-label-sm font-label-sm text-outline">1 jam lalu</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface">
+                    Sensor pH mendeteksi kestabilan kadar air berada konstan pada angka netral <strong>7.2 pH</strong> selama 6 siklus sampling.
+                  </p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="mt-6 p-3.5 rounded-xl bg-surface-container border border-secondary-container/40 flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-2xl" data-icon="shield">shield</span>
+<div class="text-label-sm font-label-sm text-on-surface-variant">Pemanas terkunci otomatis jika ketinggian air &lt; 50 cm. Standar SNI Budidaya Ikan Nila terpantau aman.</div>
+</div>
+</section>
+</div>
+</main>
+
+<footer class="px-space-xl py-4 text-center text-label-sm font-label-sm text-outline border-t border-outline-variant/20">
+      Tirta Mina © 2026 • Kelompok Tani Mina Jaya • Sistem IoT Terdistribusi Berbasis ESP32 &amp; Cloud Telemetri
+    </footer>
+</div>
+</body></html>

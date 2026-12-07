@@ -42,6 +42,26 @@ class DatabaseSeeder extends Seeder
                     'water_level_cm' => ['crit_min' => 45.0, 'ideal_min' => 65.0, 'ideal_max' => 105.0, 'crit_max' => 125.0],
                 ],
             ],
+            [
+                'slug' => 'lele',
+                'name' => 'Lele',
+                'source_note' => 'PLACEHOLDER — belum diverifikasi tim.',
+                'thresholds' => [
+                    'ph' => ['crit_min' => 5.5, 'ideal_min' => 6.5, 'ideal_max' => 8.5, 'crit_max' => 9.5],
+                    'water_temp_c' => ['crit_min' => 20.0, 'ideal_min' => 25.0, 'ideal_max' => 30.0, 'crit_max' => 34.0],
+                    'water_level_cm' => ['crit_min' => 40.0, 'ideal_min' => 60.0, 'ideal_max' => 100.0, 'crit_max' => 120.0],
+                ],
+            ],
+            [
+                'slug' => 'ikan-hias',
+                'name' => 'Ikan Hias',
+                'source_note' => 'PLACEHOLDER — belum diverifikasi tim.',
+                'thresholds' => [
+                    'ph' => ['crit_min' => 5.5, 'ideal_min' => 6.5, 'ideal_max' => 7.8, 'crit_max' => 8.8],
+                    'water_temp_c' => ['crit_min' => 20.0, 'ideal_min' => 24.0, 'ideal_max' => 28.0, 'crit_max' => 32.0],
+                    'water_level_cm' => ['crit_min' => 25.0, 'ideal_min' => 35.0, 'ideal_max' => 60.0, 'crit_max' => 80.0],
+                ],
+            ],
         ];
 
         $speciesBySlug = [];

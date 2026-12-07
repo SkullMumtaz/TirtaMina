@@ -1,6 +1,9 @@
 # Tirta Mina
-
 IoT aquaculture monitoring and control web application (Indonesian UI) for tracking pond water quality and controlling heater, filter, and feeder actuators remotely.
+TEAM BEHIND THIS PROJECT:
+Amanullah Mumtaz
+Fiijannatin Aliyah
+Evta Fernanda
 
 ## Stack
 

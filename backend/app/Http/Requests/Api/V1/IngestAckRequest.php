@@ -11,6 +11,13 @@ class IngestAckRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if (! $this->filled('device_uid') && $this->filled('device_code')) {
+            $this->merge(['device_uid' => $this->input('device_code')]);
+        }
+    }
+
     public function rules(): array
     {
         return [

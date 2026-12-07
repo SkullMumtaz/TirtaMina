@@ -32,7 +32,10 @@ class AlertController extends Controller
             $this->authorize('view', $pond);
             $query->where('pond_id', $pond->id);
         } elseif (! $user->isAdmin()) {
-            $pondIds = $user->ponds()->pluck('ponds.id');
+            $pondIds = Pond::query()
+                ->where('owner_id', $user->id)
+                ->orWhereHas('users', fn ($q) => $q->where('users.id', $user->id))
+                ->pluck('ponds.id');
             $query->whereIn('pond_id', $pondIds);
         }
 
@@ -86,7 +89,11 @@ class AlertController extends Controller
             $this->authorize('view', $pond);
             $query->where('pond_id', $pond->id);
         } elseif (! $user->isAdmin()) {
-            $query->whereIn('pond_id', $user->ponds()->pluck('ponds.id'));
+            $pondIds = Pond::query()
+                ->where('owner_id', $user->id)
+                ->orWhereHas('users', fn ($q) => $q->where('users.id', $user->id))
+                ->pluck('ponds.id');
+            $query->whereIn('pond_id', $pondIds);
         }
 
         $updated = $query->update(['is_read' => true]);

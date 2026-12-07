@@ -13,6 +13,7 @@ import PondSettingsSection from '@/components/settings/PondSettingsSection.vue';
 import SpeciesThresholdsSection from '@/components/settings/SpeciesThresholdsSection.vue';
 import DevicesSection from '@/components/settings/DevicesSection.vue';
 import UsersSection from '@/components/settings/UsersSection.vue';
+import AddPondModal from '@/components/pond/AddPondModal.vue';
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -20,6 +21,7 @@ const pondStore = usePondStore();
 
 const activeTab = ref('all'); // 'all' | 'pond' | 'species' | 'devices' | 'users'
 const loggingOut = ref(false);
+const addPondOpen = ref(false);
 
 const speciesList = ref([]);
 const speciesLoading = ref(false);
@@ -195,7 +197,7 @@ onUnmounted(() => {
               </h3>
               <StatusChip
                 :status="auth.isAdmin ? 'info' : 'normal'"
-                :label="auth.isAdmin ? 'Admin' : 'Operator'"
+                :label="auth.isAdmin ? 'Admin' : auth.user?.role === 'user' ? 'Pengguna' : 'Operator'"
                 :dot="false"
               />
             </div>
@@ -263,6 +265,7 @@ onUnmounted(() => {
       :is-admin="auth.isAdmin"
       @select-pond="pondStore.selectPond"
       @updated="handlePondUpdated"
+      @add-pond="addPondOpen = true"
     />
 
     <!-- Species Profile & Thresholds -->
@@ -297,6 +300,13 @@ onUnmounted(() => {
       :error="usersError"
       @retry="fetchUsers()"
       @changed="fetchUsers()"
+    />
+
+    <AddPondModal
+      :open="addPondOpen"
+      :species-list="speciesList"
+      @close="addPondOpen = false"
+      @created="auth.isAdmin ? fetchDevices() : null"
     />
   </div>
 </template>

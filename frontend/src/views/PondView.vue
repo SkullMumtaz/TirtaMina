@@ -13,6 +13,7 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
 import ErrorState from '@/components/ui/ErrorState.vue';
 import StatusChip from '@/components/ui/StatusChip.vue';
+import AddPondModal from '@/components/pond/AddPondModal.vue';
 import PondSensorChart from '@/components/pond/PondSensorChart.vue';
 
 const ALL_METRICS = 'ph,water_temp_c,air_temp_c,humidity_pct,water_level_cm';
@@ -32,6 +33,7 @@ const chartReadings = ref([]);
 const latestError = ref('');
 const readingsLoading = ref(false);
 const readingsError = ref('');
+const addPondOpen = ref(false);
 
 let readingsAbort = null;
 let readingsSeq = 0;
@@ -203,8 +205,15 @@ onUnmounted(() => {
       v-else-if="!pondStore.loadingPonds && !pondStore.ponds.length"
       icon="water"
       title="Belum ada kolam tersedia"
-      description="Belum ada kolam yang ditugaskan ke akun Anda. Hubungi administrator untuk menambahkan akses kolam."
-    />
+      description="Belum ada kolam yang ditautkan ke akun Anda. Tambahkan kolam baru dengan mengklaim perangkat ESP32 yang aktif."
+    >
+      <template #action>
+        <AppButton variant="primary" @click="addPondOpen = true">
+          <AppIcon name="add" :size="18" />
+          <span>Tambah Kolam</span>
+        </AppButton>
+      </template>
+    </EmptyState>
 
     <!-- Initial loading skeleton -->
     <template v-else-if="isInitialLoading">
@@ -306,16 +315,20 @@ onUnmounted(() => {
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <AppButton variant="secondary" size="sm" @click="addPondOpen = true">
+              <AppIcon name="add" :size="16" />
+              <span>Tambah Kolam</span>
+            </AppButton>
             <RouterLink
               to="/kontrol"
-              class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded border border-secondary-fixed-dim text-on-surface hover:bg-secondary-container/25 text-label-md font-semibold transition-colors"
+              class="inline-flex items-center gap-1.5 min-h-[44px] md:min-h-[40px] px-3.5 py-2 rounded border border-secondary-fixed-dim text-on-surface hover:bg-secondary-container/25 text-label-md font-semibold transition-colors"
             >
               <AppIcon name="tune" :size="16" />
               <span>Kontrol Aktuator</span>
             </RouterLink>
             <RouterLink
               to="/pengaturan"
-              class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded bg-primary-container text-on-primary hover:bg-primary text-label-md font-semibold transition-colors"
+              class="inline-flex items-center gap-1.5 min-h-[44px] md:min-h-[40px] px-3.5 py-2 rounded bg-primary-container text-on-primary hover:bg-primary text-label-md font-semibold transition-colors"
             >
               <AppIcon name="settings" :size="16" />
               <span>Pengaturan Kolam</span>
@@ -571,5 +584,10 @@ onUnmounted(() => {
         </div>
       </AppCard>
     </template>
+
+    <AddPondModal
+      :open="addPondOpen"
+      @close="addPondOpen = false"
+    />
   </div>
 </template>

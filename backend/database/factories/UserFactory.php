@@ -36,6 +36,11 @@ class UserFactory extends Factory
         return $this->state(fn () => ['role' => 'operator']);
     }
 
+    public function user(): static
+    {
+        return $this->state(fn () => ['role' => 'user']);
+    }
+
     public function unverified(): static
     {
         return $this->state(fn () => ['email_verified_at' => null]);

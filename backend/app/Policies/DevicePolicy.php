@@ -21,4 +21,9 @@ class DevicePolicy
     {
         return $user->isAdmin();
     }
+
+    public function verify(User $user): bool
+    {
+        return in_array($user->role, ['admin', 'operator', 'user'], true);
+    }
 }

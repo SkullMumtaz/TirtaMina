@@ -9,7 +9,12 @@ class PondPolicy
 {
     public function viewAny(User $user): bool
     {
-        return in_array($user->role, ['admin', 'operator'], true);
+        return in_array($user->role, ['admin', 'operator', 'user'], true);
+    }
+
+    public function create(User $user): bool
+    {
+        return in_array($user->role, ['admin', 'operator', 'user'], true);
     }
 
     public function view(User $user, Pond $pond): bool
@@ -18,8 +23,9 @@ class PondPolicy
             return true;
         }
 
-        return $user->role === 'operator'
-            && $user->ponds()->where('ponds.id', $pond->id)->exists();
+        return in_array($user->role, ['operator', 'user'], true)
+            && ((int) $pond->owner_id === (int) $user->id
+                || $user->ponds()->where('ponds.id', $pond->id)->exists());
     }
 
     public function update(User $user, Pond $pond): bool

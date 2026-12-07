@@ -32,9 +32,19 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
+    public function isUser(): bool
+    {
+        return $this->role === 'user';
+    }
+
     public function ponds(): BelongsToMany
     {
         return $this->belongsToMany(Pond::class, 'user_pond');
+    }
+
+    public function ownedPonds(): HasMany
+    {
+        return $this->hasMany(Pond::class, 'owner_id');
     }
 
     public function commands(): HasMany

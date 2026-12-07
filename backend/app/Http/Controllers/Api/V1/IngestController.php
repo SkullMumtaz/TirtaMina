@@ -16,6 +16,7 @@ use App\Models\Pond;
 use App\Services\AlertService;
 use App\Services\ReadingIngestService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class IngestController extends Controller
@@ -25,9 +26,56 @@ class IngestController extends Controller
         private readonly AlertService $alerts,
     ) {}
 
+    public function heartbeat(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'device_uid' => ['required_without:device_code', 'nullable', 'string', 'max:64'],
+            'device_code' => ['required_without:device_uid', 'nullable', 'string', 'max:64'],
+            'fw' => ['nullable', 'string', 'max:32'],
+            'firmware' => ['nullable', 'string', 'max:32'],
+            'rssi' => ['nullable', 'integer', 'between:-127,0'],
+        ]);
+
+        $identifier = trim((string) ($validated['device_uid'] ?? $validated['device_code'] ?? ''));
+        $device = Device::query()
+            ->where('uid', $identifier)
+            ->orWhere('device_code', $identifier)
+            ->first();
+
+        if (! $device) {
+            return response()->json(['message' => 'Perangkat tidak ditemukan.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $now = now();
+        $firmware = $validated['fw'] ?? $validated['firmware'] ?? $device->firmware;
+        $rssi = array_key_exists('rssi', $validated) && $validated['rssi'] !== null
+            ? (int) $validated['rssi']
+            : $device->rssi;
+
+        $device->forceFill([
+            'last_seen_at' => $now,
+            'is_online' => true,
+            'firmware' => $firmware,
+            'rssi' => $rssi,
+        ])->save();
+
+        $pond = $device->pond;
+        if ($pond instanceof Pond) {
+            $this->alerts->resolve($pond->id, 'offline', null, $now);
+        }
+
+        return response()->json([
+            'status' => 'ok',
+            'device_uid' => $device->uid,
+            'device_code' => $device->device_code ?? $device->uid,
+            'is_online' => $device->is_online,
+            'last_seen_at' => $device->last_seen_at?->utc()->toIso8601String(),
+        ]);
+    }
+
     public function telemetry(IngestTelemetryRequest $request): JsonResponse
     {
-        $device = Device::query()->where('uid', $request->string('device_uid')->toString())->firstOrFail();
+        $device = $this->findDevice($request->string('device_uid')->toString());
         $pond = $device->pond;
 
         if (! $pond instanceof Pond) {
@@ -44,7 +92,7 @@ class IngestController extends Controller
 
     public function events(IngestEventRequest $request): JsonResponse
     {
-        $device = Device::query()->where('uid', $request->string('device_uid')->toString())->firstOrFail();
+        $device = $this->findDevice($request->string('device_uid')->toString());
         $pond = $device->pond;
 
         if (! $pond instanceof Pond) {
@@ -147,7 +195,7 @@ class IngestController extends Controller
 
     public function acks(IngestAckRequest $request): JsonResponse
     {
-        $device = Device::query()->where('uid', $request->string('device_uid')->toString())->firstOrFail();
+        $device = $this->findDevice($request->string('device_uid')->toString());
         $pond = $device->pond;
 
         if (! $pond instanceof Pond) {
@@ -196,7 +244,7 @@ class IngestController extends Controller
 
     public function status(IngestStatusRequest $request): JsonResponse
     {
-        $device = Device::query()->where('uid', $request->string('device_uid')->toString())->firstOrFail();
+        $device = $this->findDevice($request->string('device_uid')->toString());
         $status = $request->string('status')->toString();
         $isOnline = $status === 'online';
         $now = now();
@@ -227,5 +275,13 @@ class IngestController extends Controller
             'device_uid' => $device->uid,
             'is_online' => $device->is_online,
         ]);
+    }
+
+    private function findDevice(string $identifier): Device
+    {
+        return Device::query()
+            ->where('uid', $identifier)
+            ->orWhere('device_code', $identifier)
+            ->firstOrFail();
     }
 }

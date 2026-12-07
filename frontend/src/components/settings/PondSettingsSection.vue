@@ -5,6 +5,7 @@ import { extractApiError } from '@/composables/useCommandRunner';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppCard from '@/components/ui/AppCard.vue';
 import AppIcon from '@/components/ui/AppIcon.vue';
+import EmptyState from '@/components/ui/EmptyState.vue';
 
 const props = defineProps({
   pond: { type: Object, default: null },
@@ -13,7 +14,7 @@ const props = defineProps({
   isAdmin: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['select-pond', 'updated']);
+const emit = defineEmits(['select-pond', 'updated', 'add-pond']);
 
 const name = ref('');
 const speciesId = ref('');
@@ -119,23 +120,39 @@ async function submit() {
         </div>
       </div>
 
-      <div v-if="ponds.length > 1" class="sm:w-56">
-        <select
-          aria-label="Pilih kolam untuk diatur"
-          :value="pond?.id"
-          class="w-full h-10 px-3 rounded border border-secondary-fixed-dim/40 bg-surface-container-lowest text-body-sm font-semibold text-on-surface focus:border-primary focus:ring-2 focus:ring-secondary-fixed-dim/50"
-          @change="emit('select-pond', Number($event.target.value))"
-        >
-          <option v-for="item in ponds" :key="item.id" :value="item.id">
-            {{ item.name }}
-          </option>
-        </select>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div v-if="ponds.length > 1" class="w-full sm:w-56">
+          <select
+            aria-label="Pilih kolam untuk diatur"
+            :value="pond?.id"
+            class="w-full h-10 px-3 rounded border border-secondary-fixed-dim/40 bg-surface-container-lowest text-body-sm font-semibold text-on-surface focus:border-primary focus:ring-2 focus:ring-secondary-fixed-dim/50"
+            @change="emit('select-pond', Number($event.target.value))"
+          >
+            <option v-for="item in ponds" :key="item.id" :value="item.id">
+              {{ item.name }}
+            </option>
+          </select>
+        </div>
+        <AppButton variant="primary" size="sm" @click="emit('add-pond')">
+          <AppIcon name="add" :size="18" />
+          <span>Tambah Kolam</span>
+        </AppButton>
       </div>
     </div>
 
-    <p v-if="!pond" class="text-body-sm text-on-surface-variant">
-      Belum ada kolam tersedia untuk diatur.
-    </p>
+    <EmptyState
+      v-if="!pond"
+      icon="water"
+      title="Belum ada kolam tersedia"
+      description="Tambahkan kolam baru dengan menautkan perangkat ESP32 yang aktif menggunakan kode klaim."
+    >
+      <template #action>
+        <AppButton variant="primary" @click="emit('add-pond')">
+          <AppIcon name="add" :size="18" />
+          <span>Tambah Kolam</span>
+        </AppButton>
+      </template>
+    </EmptyState>
 
     <form v-else class="space-y-5" @submit.prevent="submit">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

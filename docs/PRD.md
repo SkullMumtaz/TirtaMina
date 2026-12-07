@@ -1,6 +1,6 @@
 # PRD — Tirta Mina (Monitoring & Kontrol Kolam Ikan Berbasis IoT)
 
-Versi 0.1 · 14 Nov 2026 · Proyek semester (kelompok 3 orang) · Status: draft untuk dieksekusi dengan Claude Code
+Versi 0.1 · 14 Nov 2026 · Proyek semester (kelompok 3 orang) · Status: draft untuk dieksekusi dengan antigravity
 
 ## 1. Ringkasan
 Tirta Mina adalah aplikasi web responsif (desktop + browser Android) untuk memantau kualitas air kolam ikan dan mengendalikan perangkat (heater, filter, pakan otomatis) dari jarak jauh. Data dikirim ESP32 lewat MQTT, diproses Node-RED di VPS, disimpan dan disajikan oleh backend Laravel, ditampilkan oleh frontend Vue.

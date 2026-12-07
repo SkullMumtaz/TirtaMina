@@ -37,7 +37,10 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
 
+        Route::post('/devices/verify', [DeviceController::class, 'verify'])->middleware('throttle:device-verify');
+
         Route::get('/ponds', [PondController::class, 'index']);
+        Route::post('/ponds', [PondController::class, 'store'])->middleware('throttle:pond-claim');
         Route::get('/ponds/{pond}', [PondController::class, 'show']);
         Route::patch('/ponds/{pond}', [PondController::class, 'update']);
         Route::get('/ponds/{pond}/latest', [PondController::class, 'latest']);
@@ -83,9 +86,23 @@ Route::prefix('v1')->group(function (): void {
     Route::prefix('ingest')
         ->middleware(['ingest.auth', 'throttle:ingest'])
         ->group(function (): void {
+            Route::post('/heartbeat', [IngestController::class, 'heartbeat']);
             Route::post('/telemetry', [IngestController::class, 'telemetry']);
             Route::post('/events', [IngestController::class, 'events']);
             Route::post('/acks', [IngestController::class, 'acks']);
             Route::post('/status', [IngestController::class, 'status']);
         });
+
+    Route::post('/devices/heartbeat', [IngestController::class, 'heartbeat'])
+        ->middleware(['ingest.auth', 'throttle:ingest']);
+});
+
+Route::middleware('auth:sanctum')->group(function (): void {
+    Route::post('/devices/verify', [DeviceController::class, 'verify'])->middleware('throttle:device-verify');
+    Route::post('/ponds', [PondController::class, 'store'])->middleware('throttle:pond-claim');
+});
+
+Route::middleware(['ingest.auth', 'throttle:ingest'])->group(function (): void {
+    Route::post('/devices/heartbeat', [IngestController::class, 'heartbeat']);
+    Route::post('/ingest/heartbeat', [IngestController::class, 'heartbeat']);
 });

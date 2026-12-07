@@ -27,7 +27,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('ingest', function (Request $request) {
-            $key = $request->input('device_uid') ?: $request->ip();
+            $key = $request->input('device_uid') ?: $request->input('device_code') ?: $request->ip();
 
             return Limit::perMinute(120)->by((string) $key);
         });
@@ -39,6 +39,14 @@ class AppServiceProvider extends ServiceProvider
                 : (string) ($pondParam ?: $request->ip());
 
             return Limit::perMinute(5)->by('pond:'.$pondKey);
+        });
+
+        RateLimiter::for('device-verify', function (Request $request) {
+            return Limit::perMinute(10)->by((string) ($request->user()?->id ?: $request->ip()));
+        });
+
+        RateLimiter::for('pond-claim', function (Request $request) {
+            return Limit::perMinute(5)->by((string) ($request->user()?->id ?: $request->ip()));
         });
     }
 }

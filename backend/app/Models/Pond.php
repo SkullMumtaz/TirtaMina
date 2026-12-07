@@ -15,6 +15,7 @@ class Pond extends Model
     use HasFactory;
 
     protected $fillable = [
+        'owner_id',
         'name',
         'species_id',
         'device_id',
@@ -43,6 +44,11 @@ class Pond extends Model
             'grams_per_second' => 'float',
             'calibrated_at' => 'datetime',
         ];
+    }
+
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_id');
     }
 
     public function species(): BelongsTo

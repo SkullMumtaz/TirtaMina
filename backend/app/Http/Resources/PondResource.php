@@ -11,6 +11,7 @@ class PondResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'owner_id' => $this->owner_id,
             'name' => $this->name,
             'species_id' => $this->species_id,
             'device_id' => $this->device_id,

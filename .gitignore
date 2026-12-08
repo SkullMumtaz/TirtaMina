@@ -19,41 +19,41 @@ npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
 
-# Laravel (backend/)
-/backend/vendor/
-/backend/node_modules/
-/backend/public/build/
-/backend/public/hot
-/backend/public/storage
-/backend/storage/*.key
-/backend/storage/app/*
-!/backend/storage/app/.gitignore
-!/backend/storage/app/public/
-/backend/storage/app/public/*
-!/backend/storage/app/public/.gitignore
-/backend/storage/framework/cache/*
-!/backend/storage/framework/cache/.gitignore
-/backend/storage/framework/sessions/*
-!/backend/storage/framework/sessions/.gitignore
-/backend/storage/framework/testing/*
-!/backend/storage/framework/testing/.gitignore
-/backend/storage/framework/views/*
-!/backend/storage/framework/views/.gitignore
-/backend/storage/logs/*
-!/backend/storage/logs/.gitignore
-/backend/bootstrap/cache/*
-!/backend/bootstrap/cache/.gitignore
-/backend/.phpunit.result.cache
-/backend/auth.json
-/backend/database/*.sqlite
-/backend/database/*.sqlite-journal
+# Laravel (laravel/)
+/laravel/vendor/
+/laravel/node_modules/
+/laravel/public/build/
+/laravel/public/hot
+/laravel/public/storage
+/laravel/storage/*.key
+/laravel/storage/app/*
+!/laravel/storage/app/.gitignore
+!/laravel/storage/app/public/
+/laravel/storage/app/public/*
+!/laravel/storage/app/public/.gitignore
+/laravel/storage/framework/cache/*
+!/laravel/storage/framework/cache/.gitignore
+/laravel/storage/framework/sessions/*
+!/laravel/storage/framework/sessions/.gitignore
+/laravel/storage/framework/testing/*
+!/laravel/storage/framework/testing/.gitignore
+/laravel/storage/framework/views/*
+!/laravel/storage/framework/views/.gitignore
+/laravel/storage/logs/*
+!/laravel/storage/logs/.gitignore
+/laravel/bootstrap/cache/*
+!/laravel/bootstrap/cache/.gitignore
+/laravel/.phpunit.result.cache
+/laravel/auth.json
+/laravel/database/*.sqlite
+/laravel/database/*.sqlite-journal
 
-# Node / Vue / Vite (frontend/)
-/frontend/node_modules/
-/frontend/dist/
-/frontend/dist-ssr/
-/frontend/.vite/
-/frontend/*.local
+# Node / Vue / Vite (vue/)
+/vue/node_modules/
+/vue/dist/
+/vue/dist-ssr/
+/vue/.vite/
+/vue/*.local
 
 # PlatformIO (firmware/)
 /firmware/.pio/

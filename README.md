@@ -7,15 +7,15 @@ Evta Fernanda]
 
 ## Stack
 
-- **Backend (`backend/`)**: Laravel (PHP), MySQL/MariaDB, Laravel Sanctum (SPA token auth), database queue + scheduler
-- **Frontend (`frontend/`)**: Vue 3, Vite, Tailwind CSS, Pinia, Vue Router, Chart.js (`vue-chartjs`)
+- **Backend (`laravel/`)**: Laravel (PHP), MySQL/MariaDB, Laravel Sanctum (SPA token auth), database queue + scheduler
+- **Frontend (`vue/`)**: Vue 3, Vite, Tailwind CSS, Pinia, Vue Router, Chart.js (`vue-chartjs`)
 - **Infra (`infra/`)**: Mosquitto (MQTT broker), Node-RED (MQTT ↔ Laravel HTTP bridge), Nginx, systemd/Supervisor
 - **Firmware (`firmware/`)**: ESP32 (PlatformIO + Arduino framework) with pH, DS18B20, DHT22, JSN-SR04T sensors, heater/filter relays, and feeder servo
 
 ## Repository Layout
 
-- `backend/` — Laravel REST API & ingest service
-- `frontend/` — Vue 3 SPA
+- `laravel/` — Laravel REST API & ingest service
+- `vue/` — Vue 3 SPA
 - `infra/` — Mosquitto, Node-RED flows (`infra/node-red/flows.json`), Nginx & deployment configs
 - `firmware/` — PlatformIO ESP32 firmware
 - `docs/` — Product requirements ([PRD](docs/PRD.md)), architecture ([ARCHITECTURE](docs/ARCHITECTURE.md)), and decision log ([DECISIONS](docs/DECISIONS.md))
@@ -25,10 +25,10 @@ Evta Fernanda]
 
 > Apps are not scaffolded yet; commands below apply once each component is initialized.
 
-### Backend (`backend/`)
+### Backend (`laravel/`)
 
 ```bash
-cd backend
+cd laravel
 cp .env.example .env
 composer install
 php artisan key:generate
@@ -49,10 +49,10 @@ Run tests:
 php artisan test
 ```
 
-### Frontend (`frontend/`)
+### Frontend (`vue/`)
 
 ```bash
-cd frontend
+cd vue
 cp .env.example .env
 npm install
 npm run dev
@@ -68,7 +68,7 @@ npm run build
 
 - **Mosquitto**: configure auth + TLS (`8883`) and run `mosquitto` service.
 - **Node-RED**: set `LARAVEL_URL`, `BRIDGE_TOKEN`, and `NR_SECRET` environment variables, import `infra/node-red/flows.json`, and run Node-RED bound to `localhost`.
-- **Nginx**: serve `frontend/dist/` at `/` and proxy `/api` to Laravel PHP-FPM.
+- **Nginx**: serve `vue/dist/` at `/` and proxy `/api` to Laravel PHP-FPM.
 
 ### Firmware (`firmware/`)
 

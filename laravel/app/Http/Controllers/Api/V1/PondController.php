@@ -12,12 +12,14 @@ use App\Models\ActuatorState;
 use App\Models\Device;
 use App\Models\Pond;
 use App\Models\Species;
+use App\Models\User;
 use App\Services\ConfigPublisher;
 use App\Services\StatusEvaluator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
@@ -42,19 +44,16 @@ class PondController extends Controller
         $this->authorize('viewAny', Pond::class);
 
         $user = $request->user();
-        $query = Pond::query()->with(['species.thresholds', 'device', 'actuatorStates']);
+        $ponds = Pond::query()
+            ->accessibleBy($user)
+            ->with(['species.thresholds', 'device', 'actuatorStates'])
+            ->orderBy('id')
+            ->get();
 
-        if (! $user->isAdmin()) {
-            $query->where(function ($q) use ($user): void {
-                $q->where('owner_id', $user->id)
-                    ->orWhereHas('users', fn ($uq) => $uq->where('users.id', $user->id));
-            });
-        }
-
-        return PondResource::collection($query->orderBy('id')->get());
+        return PondResource::collection($ponds);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, ConfigPublisher $publisher): JsonResponse
     {
         $this->authorize('create', Pond::class);
 
@@ -62,6 +61,9 @@ class PondController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'species_id' => ['required_without:species', 'nullable', 'integer', 'exists:species,id'],
             'species' => ['required_without:species_id', 'nullable'],
+            'device_id' => ['sometimes', 'nullable', 'integer', 'exists:devices,id'],
+            'device_uid' => ['sometimes', 'nullable', 'string', 'max:64'],
+            'claim_code' => ['sometimes', 'nullable', 'string', 'max:64'],
             'heater_on_below_c' => ['sometimes', 'nullable', 'numeric', 'between:10,45'],
             'heater_off_above_c' => ['sometimes', 'nullable', 'numeric', 'between:10,45'],
             'filter_mode' => ['sometimes', Rule::in(['manual', 'cycle'])],
@@ -106,11 +108,25 @@ class PondController extends Controller
             $heaterOnBelow,
             $heaterOffAbove,
         ): Pond {
+            User::query()->whereKey($user->id)->lockForUpdate()->first();
+
+            $maxPonds = (int) config('tirtamina.max_ponds_per_user', 10);
+            if (! $user->isAdmin() && $maxPonds > 0) {
+                $ownedCount = Pond::query()->where('owner_id', $user->id)->count();
+                if ($ownedCount >= $maxPonds) {
+                    throw ValidationException::withMessages([
+                        'pond' => ["Batas maksimal {$maxPonds} kolam per akun telah tercapai."],
+                    ]);
+                }
+            }
+
+            $device = $this->resolveBindableDevice($validated, $user);
+
             $pond = Pond::query()->create([
                 'owner_id' => $user->id,
                 'name' => trim($validated['name']),
                 'species_id' => $species->id,
-                'device_id' => null,
+                'device_id' => $device?->id,
                 'heater_on_below_c' => $heaterOnBelow,
                 'heater_off_above_c' => $heaterOffAbove,
                 'filter_mode' => $validated['filter_mode'] ?? 'cycle',
@@ -121,8 +137,16 @@ class PondController extends Controller
                 'feed_max_duration_s' => $validated['feed_max_duration_s'] ?? 15,
             ]);
 
+            if ($device) {
+                $device->forceFill([
+                    'status' => 'claimed',
+                    'pond_id' => $pond->id,
+                    'claim_code_hash' => null,
+                ])->save();
+            }
+
             $now = now();
-            foreach (['heater' => 'auto', 'filter' => 'cycle', 'feeder' => 'manual'] as $actuator => $mode) {
+            foreach (['heater' => 'auto', 'filter' => $pond->filter_mode, 'feeder' => 'manual'] as $actuator => $mode) {
                 ActuatorState::query()->create([
                     'pond_id' => $pond->id,
                     'actuator' => $actuator,
@@ -137,6 +161,14 @@ class PondController extends Controller
             return $pond;
         });
 
+        if ($pond->device_id !== null) {
+            try {
+                $publisher->publishForPond($pond);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
         $pond->load(['species.thresholds', 'device', 'actuatorStates']);
         $resource = PondResource::make($pond);
 
@@ -144,6 +176,49 @@ class PondController extends Controller
             'data' => $resource,
             'pond' => $resource,
         ], Response::HTTP_CREATED);
+    }
+
+    private function resolveBindableDevice(array $validated, User $user): ?Device
+    {
+        $hasDeviceId = ! empty($validated['device_id']);
+        $rawUid = isset($validated['device_uid']) ? trim((string) $validated['device_uid']) : '';
+
+        if (! $hasDeviceId && $rawUid === '') {
+            return null;
+        }
+
+        $device = $hasDeviceId
+            ? Device::query()->whereKey($validated['device_id'])->lockForUpdate()->first()
+            : Device::query()
+                ->where(function ($q) use ($rawUid): void {
+                    $q->where('uid', $rawUid)->orWhere('device_code', $rawUid);
+                })
+                ->lockForUpdate()
+                ->first();
+
+        if (! $device) {
+            throw ValidationException::withMessages([
+                'device_uid' => ['Perangkat tidak ditemukan.'],
+            ]);
+        }
+
+        if ($device->isClaimed() || Pond::query()->where('device_id', $device->id)->exists()) {
+            throw ValidationException::withMessages([
+                'device_id' => ['Perangkat ini sudah tertaut ke kolam lain.'],
+                'device_uid' => ['Perangkat ini sudah tertaut ke kolam lain.'],
+            ]);
+        }
+
+        if (! $user->isAdmin() && filled($device->claim_code_hash)) {
+            $claimCode = trim((string) ($validated['claim_code'] ?? ''));
+            if ($claimCode === '' || ! Hash::check($claimCode, $device->claim_code_hash)) {
+                throw ValidationException::withMessages([
+                    'claim_code' => ['Kode klaim perangkat tidak valid.'],
+                ]);
+            }
+        }
+
+        return $device;
     }
 
     private function resolveSpecies(array $validated): Species

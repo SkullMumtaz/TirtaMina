@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\PondFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -44,6 +45,18 @@ class Pond extends Model
             'grams_per_second' => 'float',
             'calibrated_at' => 'datetime',
         ];
+    }
+
+    public function scopeAccessibleBy(Builder $query, User $user): Builder
+    {
+        if ($user->isAdmin()) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $q) use ($user): void {
+            $q->where('ponds.owner_id', $user->id)
+                ->orWhereHas('users', fn (Builder $uq) => $uq->where('users.id', $user->id));
+        });
     }
 
     public function owner(): BelongsTo

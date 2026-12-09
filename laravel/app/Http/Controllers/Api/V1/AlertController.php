@@ -27,16 +27,15 @@ class AlertController extends Controller
         $user = $request->user();
         $query = Alert::query()->with('pond');
 
+        if (! $user->isAdmin()) {
+            $accessiblePondIds = Pond::query()->accessibleBy($user)->pluck('ponds.id');
+            $query->whereIn('pond_id', $accessiblePondIds);
+        }
+
         if (isset($validated['pond_id'])) {
             $pond = Pond::query()->findOrFail($validated['pond_id']);
             $this->authorize('view', $pond);
             $query->where('pond_id', $pond->id);
-        } elseif (! $user->isAdmin()) {
-            $pondIds = Pond::query()
-                ->where('owner_id', $user->id)
-                ->orWhereHas('users', fn ($q) => $q->where('users.id', $user->id))
-                ->pluck('ponds.id');
-            $query->whereIn('pond_id', $pondIds);
         }
 
         $unreadCount = (clone $query)->where('is_read', false)->count();
@@ -66,6 +65,10 @@ class AlertController extends Controller
 
     public function markRead(Alert $alert): AlertResource
     {
+        if (! $alert->pond) {
+            abort(404);
+        }
+
         $this->authorize('view', $alert->pond);
 
         if (! $alert->is_read) {
@@ -84,16 +87,15 @@ class AlertController extends Controller
         $user = $request->user();
         $query = Alert::query()->where('is_read', false);
 
+        if (! $user->isAdmin()) {
+            $accessiblePondIds = Pond::query()->accessibleBy($user)->pluck('ponds.id');
+            $query->whereIn('pond_id', $accessiblePondIds);
+        }
+
         if (isset($validated['pond_id'])) {
             $pond = Pond::query()->findOrFail($validated['pond_id']);
             $this->authorize('view', $pond);
             $query->where('pond_id', $pond->id);
-        } elseif (! $user->isAdmin()) {
-            $pondIds = Pond::query()
-                ->where('owner_id', $user->id)
-                ->orWhereHas('users', fn ($q) => $q->where('users.id', $user->id))
-                ->pluck('ponds.id');
-            $query->whereIn('pond_id', $pondIds);
         }
 
         $updated = $query->update(['is_read' => true]);

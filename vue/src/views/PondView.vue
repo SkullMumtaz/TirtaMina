@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onUnmounted, ref, watch } from 'vue';
-import { RouterLink } from 'vue-router';
+import { RouterLink, useRouter } from 'vue-router';
 import { pondsApi } from '@/api/ponds';
 import { useAuthStore } from '@/stores/auth';
 import { usePondStore } from '@/stores/pond';
@@ -25,6 +25,7 @@ const EVALUATED_METRICS = [
   { key: 'water_level_cm', label: 'Tinggi Air', hint: 'JSN-SR04T', unit: 'cm', decimals: 1 },
 ];
 
+const router = useRouter();
 const auth = useAuthStore();
 const pondStore = usePondStore();
 
@@ -190,6 +191,12 @@ function thresholdRangeBar(metricKey) {
   };
 }
 
+function handlePondCreated(payload) {
+  if (payload?.isFirstPond) {
+    router.push('/');
+  }
+}
+
 onUnmounted(() => {
   if (readingsAbort) readingsAbort.abort();
 });
@@ -209,8 +216,8 @@ onUnmounted(() => {
     <EmptyState
       v-else-if="!pondStore.loadingPonds && !pondStore.ponds.length"
       icon="water"
-      title="Belum ada kolam tersedia"
-      description="Belum ada kolam yang ditautkan ke akun Anda. Tambahkan kolam baru untuk mulai memantau budidaya."
+      title="Belum ada kolam"
+      description="Tambahkan kolam pertama Anda untuk mulai memantau kualitas air dan perangkat budidaya."
     >
       <template #action>
         <AppButton variant="primary" @click="addPondOpen = true">
@@ -603,6 +610,7 @@ onUnmounted(() => {
     <AddPondModal
       :open="addPondOpen"
       @close="addPondOpen = false"
+      @created="handlePondCreated"
     />
 
     <DeletePondModal

@@ -40,6 +40,25 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  async function register({ name, email, password, password_confirmation }) {
+    loading.value = true;
+    try {
+      const data = await http.post(
+        '/auth/register',
+        { name, email, password, password_confirmation, device_name: 'tirta-mina-web' },
+        { skipAuthRedirect: true },
+      );
+      resetClientStores();
+      token.value = data.token;
+      user.value = data.user;
+      hydrated.value = true;
+      setStoredToken(data.token);
+      return data.user;
+    } finally {
+      loading.value = false;
+    }
+  }
+
   async function exchangeGoogleCode(code) {
     loading.value = true;
     try {
@@ -107,6 +126,7 @@ export const useAuthStore = defineStore('auth', () => {
     isAdmin,
     googleRedirectUrl,
     login,
+    register,
     exchangeGoogleCode,
     fetchMe,
     logout,

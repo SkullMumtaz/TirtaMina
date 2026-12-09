@@ -22,6 +22,17 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(10)->by($email.'|'.$request->ip());
         });
 
+        RateLimiter::for('register', function (Request $request) {
+            return Limit::perMinute(10)->by((string) $request->ip());
+        });
+
+        RateLimiter::for('pond-create', function (Request $request) {
+            $limit = max(1, (int) config('tirtamina.pond_create_rate_limit_per_minute', 10));
+            $key = $request->user()?->id ? 'user:'.$request->user()->id : (string) $request->ip();
+
+            return Limit::perMinute($limit)->by($key);
+        });
+
         RateLimiter::for('oauth', function (Request $request) {
             return Limit::perMinute(15)->by((string) $request->ip());
         });

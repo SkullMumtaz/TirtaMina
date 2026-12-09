@@ -70,7 +70,7 @@ class GoogleAuthController extends Controller
                     'avatar_url' => $avatarUrl ?: $user->avatar_url,
                     'email_verified_at' => $user->email_verified_at ?? now(),
                 ])->save();
-            } elseif ((bool) config('services.google.allow_signup', false)) {
+            } elseif ((bool) config('services.google.allow_signup', true)) {
                 $rawName = trim((string) $googleUser->getName());
                 $localPart = str_replace('.', ' ', Str::before($email, '@'));
                 $name = $rawName !== '' ? $rawName : (Str::headline($localPart) ?: $email);

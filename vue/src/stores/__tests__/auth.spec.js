@@ -20,6 +20,9 @@ vi.mock('@/api/http', () => ({
 
 describe('useAuthStore', () => {
   beforeEach(() => {
+    vi.clearAllMocks();
+    mockHttp.post.mockReset();
+    mockHttp.get.mockReset();
     mockGetStoredToken.mockReturnValue(null);
     setActivePinia(createPinia());
   });
@@ -108,5 +111,39 @@ describe('useAuthStore', () => {
     await auth.login({ email: 'zero@tirtamina.local', password: 'password1234' });
     expect(pondStore.ponds).toEqual([]);
     expect(alertsStore.unreadCount).toBe(0);
+  });
+
+  it('registers a new operator account, stores token and user, and resets stores', async () => {
+    const newUser = { id: 9, name: 'Petambak Baru', email: 'baru@example.com', role: 'operator' };
+    mockHttp.post.mockResolvedValueOnce({ token: 'reg-token', user: newUser });
+
+    const auth = useAuthStore();
+    const pondStore = usePondStore();
+    pondStore.ponds = [{ id: 1, name: 'Old Pond' }];
+
+    const user = await auth.register({
+      name: 'Petambak Baru',
+      email: 'baru@example.com',
+      password: 'password123',
+      password_confirmation: 'password123',
+    });
+
+    expect(mockHttp.post).toHaveBeenCalledWith(
+      '/auth/register',
+      {
+        name: 'Petambak Baru',
+        email: 'baru@example.com',
+        password: 'password123',
+        password_confirmation: 'password123',
+        device_name: 'tirta-mina-web',
+      },
+      { skipAuthRedirect: true },
+    );
+    expect(user).toEqual(newUser);
+    expect(auth.token).toBe('reg-token');
+    expect(auth.isAuthenticated).toBe(true);
+    expect(auth.isAdmin).toBe(false);
+    expect(pondStore.ponds).toEqual([]);
+    expect(mockSetStoredToken).toHaveBeenCalledWith('reg-token');
   });
 });

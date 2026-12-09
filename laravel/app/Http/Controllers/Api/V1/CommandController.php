@@ -10,6 +10,10 @@ class CommandController extends Controller
 {
     public function show(Command $command): CommandResource
     {
+        if (! $command->pond) {
+            abort(404);
+        }
+
         $this->authorize('view', $command->pond);
 
         return CommandResource::make($command);

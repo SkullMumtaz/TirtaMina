@@ -86,6 +86,7 @@ async function handleCreatePond() {
     return;
   }
 
+  const isFirstPond = pondStore.ponds.length === 0;
   creating.value = true;
   try {
     const res = await pondsApi.create({
@@ -100,7 +101,7 @@ async function handleCreatePond() {
       pondStore.selectPond(newPond.id);
     }
 
-    emit('created', { pond: newPond });
+    emit('created', { pond: newPond, isFirstPond });
     emit('close');
   } catch (err) {
     createError.value = extractApiError(err, 'Gagal membuat kolam. Silakan coba lagi.');
@@ -151,6 +152,9 @@ function handleClose() {
         </select>
         <p v-if="speciesError" class="text-label-sm text-danger mt-1">
           {{ speciesError }}
+        </p>
+        <p v-else-if="!speciesLoading && !availableSpecies.length" class="text-label-sm text-warning-text mt-1">
+          Daftar spesies belum tersedia. Pastikan data spesies sudah dimuat di server.
         </p>
         <p v-else class="text-label-sm text-on-surface-variant mt-1">
           Ambang batas kualitas air bawaan spesies akan diterapkan otomatis ke kolam ini.

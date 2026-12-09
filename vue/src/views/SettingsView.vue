@@ -140,6 +140,15 @@ function handlePondUpdated(updatedPond) {
   }
 }
 
+async function handlePondCreated(payload) {
+  if (auth.isAdmin) {
+    await fetchDevices();
+  }
+  if (payload?.isFirstPond) {
+    router.push('/');
+  }
+}
+
 async function handleSpeciesUpdated() {
   await Promise.allSettled([fetchSpecies(), pondStore.fetchPonds()]);
 }
@@ -306,7 +315,7 @@ onUnmounted(() => {
       :open="addPondOpen"
       :species-list="speciesList"
       @close="addPondOpen = false"
-      @created="auth.isAdmin ? fetchDevices() : null"
+      @created="handlePondCreated"
     />
   </div>
 </template>

@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import { extractApiError } from '@/composables/useCommandRunner';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppIcon from '@/components/ui/AppIcon.vue';
 
@@ -9,16 +10,20 @@ const router = useRouter();
 const route = useRoute();
 const auth = useAuthStore();
 
+const mode = ref('login'); // 'login' | 'register'
+const name = ref('');
 const email = ref('');
 const password = ref('');
+const passwordConfirmation = ref('');
 const showPassword = ref(false);
 const errorMessage = ref('');
 
 const sessionExpired = computed(() => route.query.expired === '1');
+const isRegister = computed(() => mode.value === 'register');
 
 const OAUTH_ERROR_MESSAGES = {
   not_invited:
-    'Akun Google Anda belum terdaftar. Hubungi admin untuk mendapatkan akses kolam.',
+    'Akun Google Anda belum terdaftar. Silakan daftar akun baru atau coba masuk kembali.',
   google_failed:
     'Gagal masuk dengan Google. Pastikan email Google terverifikasi dan coba lagi.',
   expired_code:
@@ -32,6 +37,11 @@ const oauthErrorMessage = computed(() => {
 
 const displayedError = computed(() => errorMessage.value || oauthErrorMessage.value);
 
+function switchMode(nextMode) {
+  mode.value = nextMode;
+  errorMessage.value = '';
+}
+
 function handleGoogleLogin() {
   window.location.href = auth.googleRedirectUrl;
 }
@@ -39,11 +49,40 @@ function handleGoogleLogin() {
 async function handleSubmit() {
   errorMessage.value = '';
   try {
+    if (isRegister.value) {
+      const trimmedName = name.value.trim();
+      if (!trimmedName) {
+        errorMessage.value = 'Nama lengkap wajib diisi.';
+        return;
+      }
+      if (password.value.length < 8) {
+        errorMessage.value = 'Kata sandi minimal 8 karakter.';
+        return;
+      }
+      if (password.value !== passwordConfirmation.value) {
+        errorMessage.value = 'Konfirmasi kata sandi tidak cocok.';
+        return;
+      }
+      await auth.register({
+        name: trimmedName,
+        email: email.value.trim(),
+        password: password.value,
+        password_confirmation: passwordConfirmation.value,
+      });
+      router.replace('/');
+      return;
+    }
+
     await auth.login({ email: email.value.trim(), password: password.value });
     const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/';
     router.replace(redirect);
   } catch (err) {
-    errorMessage.value = err?.message || 'Gagal masuk. Periksa kembali email dan kata sandi.';
+    errorMessage.value = extractApiError(
+      err,
+      isRegister.value
+        ? 'Gagal mendaftar. Periksa kembali data yang Anda masukkan.'
+        : 'Gagal masuk. Periksa kembali email dan kata sandi.',
+    );
   }
 }
 </script>
@@ -149,11 +188,38 @@ async function handleSubmit() {
         </div>
 
         <div class="mb-6">
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-md bg-surface-container-low border border-outline-variant/30 mb-5" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="!isRegister"
+              class="min-h-[40px] rounded text-label-md font-semibold transition-colors"
+              :class="!isRegister ? 'bg-surface-container-lowest text-primary shadow-soft' : 'text-on-surface-variant hover:text-on-surface'"
+              @click="switchMode('login')"
+            >
+              Masuk
+            </button>
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="isRegister"
+              class="min-h-[40px] rounded text-label-md font-semibold transition-colors"
+              :class="isRegister ? 'bg-surface-container-lowest text-primary shadow-soft' : 'text-on-surface-variant hover:text-on-surface'"
+              @click="switchMode('register')"
+            >
+              Daftar Akun
+            </button>
+          </div>
+
           <h2 class="text-headline-md font-bold text-on-surface tracking-tight">
-            Selamat Datang Kembali
+            {{ isRegister ? 'Buat Akun Tirta Mina' : 'Selamat Datang Kembali' }}
           </h2>
           <p class="text-body-sm text-on-surface-variant mt-1.5 leading-relaxed">
-            Masuk ke akun Tirta Mina untuk memantau sensor dan mengatur jadwal aktuator kolam Anda.
+            {{
+              isRegister
+                ? 'Daftar gratis untuk mulai membuat dan memantau kolam budidaya Anda sendiri.'
+                : 'Masuk ke akun Tirta Mina untuk memantau sensor dan mengatur jadwal aktuator kolam Anda.'
+            }}
           </p>
         </div>
 
@@ -193,6 +259,27 @@ async function handleSubmit() {
         </div>
 
         <form class="space-y-4" @submit.prevent="handleSubmit">
+          <div v-if="isRegister">
+            <label class="block text-label-md text-on-surface mb-1.5 font-semibold" for="nameInput">
+              Nama Lengkap
+            </label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-outline">
+                <AppIcon name="person" :size="18" />
+              </div>
+              <input
+                id="nameInput"
+                v-model="name"
+                type="text"
+                autocomplete="name"
+                required
+                maxlength="255"
+                placeholder="Nama lengkap Anda"
+                class="w-full min-h-[44px] pl-10 pr-4 py-2.5 text-body-sm text-on-surface placeholder:text-outline bg-surface-container-lowest border border-outline-variant rounded focus:outline-none focus:ring-2 focus:ring-secondary-fixed-dim/50 focus:border-primary-container"
+              />
+            </div>
+          </div>
+
           <div>
             <label class="block text-label-md text-on-surface mb-1.5 font-semibold" for="emailInput">
               Email Pengguna
@@ -225,9 +312,10 @@ async function handleSubmit() {
                 id="passwordInput"
                 v-model="password"
                 :type="showPassword ? 'text' : 'password'"
-                autocomplete="current-password"
+                :autocomplete="isRegister ? 'new-password' : 'current-password'"
+                :minlength="isRegister ? 8 : undefined"
                 required
-                placeholder="Masukkan kata sandi"
+                :placeholder="isRegister ? 'Minimal 8 karakter' : 'Masukkan kata sandi'"
                 class="w-full min-h-[44px] pl-10 pr-11 py-2.5 text-body-sm text-on-surface placeholder:text-outline bg-surface-container-lowest border border-outline-variant rounded focus:outline-none focus:ring-2 focus:ring-secondary-fixed-dim/50 focus:border-primary-container"
               />
               <button
@@ -241,14 +329,55 @@ async function handleSubmit() {
             </div>
           </div>
 
+          <div v-if="isRegister">
+            <label class="block text-label-md text-on-surface mb-1.5 font-semibold" for="passwordConfirmInput">
+              Konfirmasi Kata Sandi
+            </label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-outline">
+                <AppIcon name="lock" :size="18" />
+              </div>
+              <input
+                id="passwordConfirmInput"
+                v-model="passwordConfirmation"
+                :type="showPassword ? 'text' : 'password'"
+                autocomplete="new-password"
+                minlength="8"
+                required
+                placeholder="Ulangi kata sandi"
+                class="w-full min-h-[44px] pl-10 pr-4 py-2.5 text-body-sm text-on-surface placeholder:text-outline bg-surface-container-lowest border border-outline-variant rounded focus:outline-none focus:ring-2 focus:ring-secondary-fixed-dim/50 focus:border-primary-container"
+              />
+            </div>
+          </div>
+
           <AppButton type="submit" variant="secondary" block size="lg" :loading="auth.loading">
-            <span>Masuk ke Dashboard Kolam</span>
+            <span>{{ isRegister ? 'Daftar & Mulai Kelola Kolam' : 'Masuk ke Dashboard Kolam' }}</span>
             <AppIcon name="arrow_forward" :size="18" />
           </AppButton>
         </form>
 
         <p class="mt-6 text-center text-body-sm text-on-surface-variant bg-surface-container-low/70 rounded-md p-3.5 border border-outline-variant/30">
-          Belum punya akun? Masuk dengan Google. Akses kolam diberikan oleh admin.
+          <template v-if="isRegister">
+            Sudah punya akun?
+            <button
+              type="button"
+              class="font-semibold text-primary hover:underline"
+              @click="switchMode('login')"
+            >
+              Masuk di sini
+            </button>
+          </template>
+          <template v-else>
+            Belum punya akun?
+            <button
+              type="button"
+              class="font-semibold text-primary hover:underline"
+              @click="switchMode('register')"
+            >
+              Daftar gratis
+            </button>
+            atau masuk dengan Google untuk langsung membuat kolam Anda.
+          </template>
         </p>
       </div>
     </section>

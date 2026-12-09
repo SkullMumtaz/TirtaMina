@@ -50,7 +50,7 @@ return [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('GOOGLE_REDIRECT_URI'),
-        'allow_signup' => filter_var(env('AUTH_GOOGLE_ALLOW_SIGNUP', false), FILTER_VALIDATE_BOOL),
+        'allow_signup' => filter_var(env('AUTH_GOOGLE_ALLOW_SIGNUP', true), FILTER_VALIDATE_BOOL),
     ],
 
 ];

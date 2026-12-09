@@ -21,6 +21,7 @@ import ErrorState from '@/components/ui/ErrorState.vue';
 import StatusChip from '@/components/ui/StatusChip.vue';
 import SensorCard from '@/components/sensors/SensorCard.vue';
 import TrendChart from '@/components/charts/TrendChart.vue';
+import AddPondModal from '@/components/pond/AddPondModal.vue';
 
 const ALL_METRICS = 'ph,water_temp_c,air_temp_c,humidity_pct,water_level_cm';
 
@@ -38,6 +39,7 @@ const readingsError = ref('');
 const alertsLoading = ref(false);
 const alertsError = ref('');
 const markingAllRead = ref(false);
+const addPondOpen = ref(false);
 
 const activePondId = computed(() => pondStore.selectedPond?.id || null);
 
@@ -370,9 +372,16 @@ function alertStyle(severity) {
     <EmptyState
       v-else-if="!pondStore.loadingPonds && !pondStore.ponds.length"
       icon="water"
-      title="Akun Anda belum punya akses kolam. Hubungi admin."
-      description="Belum ada kolam yang ditugaskan ke akun Anda. Hubungi administrator untuk menambahkan akses kolam."
-    />
+      title="Belum ada kolam"
+      description="Tambahkan kolam pertama Anda untuk mulai memantau kualitas air, sensor, dan kontrol perangkat."
+    >
+      <template #action>
+        <AppButton variant="primary" @click="addPondOpen = true">
+          <AppIcon name="add" :size="18" />
+          <span>Tambah Kolam</span>
+        </AppButton>
+      </template>
+    </EmptyState>
 
     <!-- Initial loading skeleton -->
     <template v-else-if="isInitialLoading">
@@ -885,5 +894,10 @@ function alertStyle(severity) {
         </section>
       </div>
     </template>
+
+    <AddPondModal
+      :open="addPondOpen"
+      @close="addPondOpen = false"
+    />
   </div>
 </template>

@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onUnmounted, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import { pondsApi } from '@/api/ponds';
 import { usePondStore } from '@/stores/pond';
 import { formatMetricValue, formatWibDateTime, getWibDateKey } from '@/composables/useFormat';
@@ -10,6 +11,7 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
 import ErrorState from '@/components/ui/ErrorState.vue';
 import HistoryChart from '@/components/history/HistoryChart.vue';
+import AddPondModal from '@/components/pond/AddPondModal.vue';
 
 const SENSORS = [
   { key: 'ph', label: 'pH Air', unit: 'pH', decimals: 2 },
@@ -25,7 +27,15 @@ const PRESETS = [
   { key: '30d', label: '30 Hari', hours: 24 * 30 },
 ];
 
+const router = useRouter();
 const pondStore = usePondStore();
+const addPondOpen = ref(false);
+
+function handlePondCreated(payload) {
+  if (payload?.isFirstPond) {
+    router.push('/');
+  }
+}
 
 const activePondId = computed(() => pondStore.selectedPond?.id || null);
 const activePond = computed(() => pondStore.selectedPond || null);
@@ -439,9 +449,16 @@ onUnmounted(() => {
     <EmptyState
       v-else-if="!pondStore.loadingPonds && !pondStore.ponds.length"
       icon="water"
-      title="Belum ada kolam tersedia"
-      description="Belum ada kolam yang ditugaskan ke akun Anda. Hubungi administrator untuk menambahkan akses kolam."
-    />
+      title="Belum ada kolam"
+      description="Tambahkan kolam pertama Anda untuk mulai mencatat riwayat sensor dan ekspor CSV."
+    >
+      <template #action>
+        <AppButton variant="primary" @click="addPondOpen = true">
+          <AppIcon name="add" :size="18" />
+          <span>Tambah Kolam</span>
+        </AppButton>
+      </template>
+    </EmptyState>
 
     <template v-else-if="activePond">
       <!-- Page Header -->
@@ -821,5 +838,11 @@ onUnmounted(() => {
         </template>
       </AppCard>
     </template>
+
+    <AddPondModal
+      :open="addPondOpen"
+      @close="addPondOpen = false"
+      @created="handlePondCreated"
+    />
   </div>
 </template>

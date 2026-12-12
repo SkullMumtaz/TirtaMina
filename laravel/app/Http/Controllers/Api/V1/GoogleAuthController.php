@@ -21,7 +21,7 @@ class GoogleAuthController extends Controller
 
     public function redirect(): SymfonyRedirectResponse
     {
-        return Socialite::driver('google')->redirect();
+        return Socialite::driver('google')->stateless()->redirect();
     }
 
     public function callback(Request $request): RedirectResponse
@@ -33,7 +33,7 @@ class GoogleAuthController extends Controller
         }
 
         try {
-            $googleUser = Socialite::driver('google')->user();
+            $googleUser = Socialite::driver('google')->stateless()->user();
         } catch (Throwable) {
             return redirect()->away("{$frontendUrl}/login?error=google_failed");
         }
@@ -85,7 +85,7 @@ class GoogleAuthController extends Controller
                     'email_verified_at' => now(),
                 ]);
             } else {
-                return redirect()->away("{$frontendUrl}/login?error=not_invited");
+                return redirect()->away("{$frontendUrl}/login?error=google_not_registered");
             }
         }
 

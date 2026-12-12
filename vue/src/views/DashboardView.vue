@@ -32,6 +32,7 @@ const chartRange = ref('24h');
 const chartReadings = ref([]);
 const sparklineReadings = ref([]);
 const recentAlerts = ref([]);
+const addPondOpen = ref(false);
 
 const latestError = ref('');
 const readingsLoading = ref(false);
@@ -39,11 +40,9 @@ const readingsError = ref('');
 const alertsLoading = ref(false);
 const alertsError = ref('');
 const markingAllRead = ref(false);
-const addPondOpen = ref(false);
 
 const activePondId = computed(() => pondStore.selectedPond?.id || null);
 
-// Only display `latest` when it matches the currently selected pond.
 const latest = computed(() =>
   pondStore.latest?.pond?.id === activePondId.value ? pondStore.latest : null,
 );
@@ -200,7 +199,6 @@ async function fetchChartAndSparkline(pondId, range, signal) {
     if (seq !== readingsSeq || activePondId.value !== pondId) return;
 
     let chartRows = chartRes.data || [];
-    // If hourly aggregation has not run yet for 24h view, fall back to raw points.
     if (range === '24h' && chartRows.length === 0) {
       const rawFallback = await pondsApi.getReadings(
         pondId,
@@ -238,7 +236,6 @@ async function fetchRecentAlerts(pondId, signal) {
     alertsLoading.value = false;
   }
 }
-
 async function pollDashboard(signal) {
   const pondId = activePondId.value;
   if (!pondId) return;
@@ -263,7 +260,6 @@ async function pollDashboard(signal) {
     fetchRecentAlerts(pondId, signal),
   ]);
 
-  // Rethrow latestPromise failure so usePolling applies exponential backoff.
   await latestPromise;
 }
 
@@ -372,8 +368,8 @@ function alertStyle(severity) {
     <EmptyState
       v-else-if="!pondStore.loadingPonds && !pondStore.ponds.length"
       icon="water"
-      title="Belum ada kolam"
-      description="Tambahkan kolam pertama Anda untuk mulai memantau kualitas air, sensor, dan kontrol perangkat."
+      title="Belum ada kolam tersedia"
+      description="Belum ada kolam di akun Anda. Tambahkan kolam pertama Anda untuk mulai memantau budidaya."
     >
       <template #action>
         <AppButton variant="primary" @click="addPondOpen = true">
@@ -473,7 +469,6 @@ function alertStyle(severity) {
           <span>Muat Ulang</span>
         </AppButton>
       </div>
-
       <!-- Section 1: 4 Sensor Cards -->
       <section>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 md:mb-4">
@@ -901,3 +896,4 @@ function alertStyle(severity) {
     />
   </div>
 </template>
+

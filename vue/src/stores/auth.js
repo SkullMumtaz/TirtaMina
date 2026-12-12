@@ -13,6 +13,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isAuthenticated = computed(() => Boolean(token.value && user.value));
   const isAdmin = computed(() => user.value?.role === 'admin');
+  const needsPassword = computed(() => Boolean(user.value && user.value.has_password === false));
   const googleRedirectUrl = `${http.baseUrl}/auth/google/redirect`;
 
   function resetClientStores() {
@@ -53,6 +54,21 @@ export const useAuthStore = defineStore('auth', () => {
       user.value = data.user;
       hydrated.value = true;
       setStoredToken(data.token);
+      return data.user;
+    } finally {
+      loading.value = false;
+    }
+  }
+
+  async function setPassword({ password, password_confirmation }) {
+    loading.value = true;
+    try {
+      const data = await http.post(
+        '/auth/set-password',
+        { password, password_confirmation },
+        { skipAuthRedirect: true },
+      );
+      user.value = data.user;
       return data.user;
     } finally {
       loading.value = false;
@@ -124,9 +140,11 @@ export const useAuthStore = defineStore('auth', () => {
     loading,
     isAuthenticated,
     isAdmin,
+    needsPassword,
     googleRedirectUrl,
     login,
     register,
+    setPassword,
     exchangeGoogleCode,
     fetchMe,
     logout,

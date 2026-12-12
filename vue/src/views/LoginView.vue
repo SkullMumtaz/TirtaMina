@@ -10,7 +10,7 @@ const router = useRouter();
 const route = useRoute();
 const auth = useAuthStore();
 
-const mode = ref('login'); // 'login' | 'register'
+const mode = ref('login');
 const name = ref('');
 const email = ref('');
 const password = ref('');
@@ -173,8 +173,7 @@ async function handleSubmit() {
         </div>
       </div>
     </section>
-
-    <!-- Right login form panel -->
+    <!-- Right login / register form panel -->
     <section class="flex-1 lg:w-[46%] bg-surface-container-lowest flex flex-col justify-center px-6 sm:px-10 lg:px-14 py-10">
       <div class="w-full max-w-md mx-auto">
         <div class="flex items-center gap-3 mb-8 lg:hidden">
@@ -247,7 +246,7 @@ async function handleSubmit() {
               d="M21.35 11.1H12v2.92h5.35c-.23 1.38-1.4 4.04-5.35 4.04-3.22 0-5.85-2.67-5.85-5.96s2.63-5.96 5.85-5.96c1.84 0 3.07.78 3.77 1.45l2.57-2.48C16.69 3.57 14.55 2.6 12 2.6 6.81 2.6 2.6 6.81 2.6 12s4.21 9.4 9.4 9.4c5.43 0 9.03-3.82 9.03-9.19 0-.62-.07-1.09-.18-1.61Z"
             />
           </svg>
-          <span>Masuk dengan Google</span>
+          <span>{{ isRegisterMode ? 'Daftar dengan Google' : 'Masuk dengan Google' }}</span>
         </AppButton>
 
         <div class="relative my-5 flex items-center" aria-hidden="true">

@@ -28,4 +28,16 @@ export const pondsApi = {
   exportReadingsCsv(pondId, params = {}, options = {}) {
     return http.downloadBlob(`/ponds/${pondId}/readings/export${buildQuery(params)}`, options);
   },
+
+  getHarvestLogs(pondId, options = {}) {
+    return http.get(`/ponds/${pondId}/harvest-logs`, options);
+  },
+
+  createHarvestLog(pondId, payload, options = {}) {
+    return http.post(`/ponds/${pondId}/harvest-logs`, payload, options);
+  },
+
+  deleteHarvestLog(pondId, logId, options = {}) {
+    return http.delete(`/ponds/${pondId}/harvest-logs/${logId}`, options);
+  },
 };

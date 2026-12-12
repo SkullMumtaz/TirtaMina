@@ -57,8 +57,8 @@ onMounted(async () => {
   }
 
   try {
-    await auth.exchangeGoogleCode(code);
-    router.replace('/');
+    const loggedInUser = await auth.exchangeGoogleCode(code);
+    router.replace(loggedInUser?.has_password === false ? '/set-password' : '/');
   } catch (err) {
     errorCode.value = 'expired_code';
     customMessage.value =

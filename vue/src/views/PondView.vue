@@ -15,7 +15,9 @@ import ErrorState from '@/components/ui/ErrorState.vue';
 import StatusChip from '@/components/ui/StatusChip.vue';
 import AddPondModal from '@/components/pond/AddPondModal.vue';
 import DeletePondModal from '@/components/pond/DeletePondModal.vue';
+import HarvestSection from '@/components/pond/HarvestSection.vue';
 import PondSensorChart from '@/components/pond/PondSensorChart.vue';
+
 
 const ALL_METRICS = 'ph,water_temp_c,air_temp_c,humidity_pct,water_level_cm';
 
@@ -605,6 +607,12 @@ onUnmounted(() => {
           </div>
         </div>
       </AppCard>
+
+      <!-- Catatan Panen & Ikan Terjual -->
+      <HarvestSection
+        :pond-id="activePond.id"
+        :pond-name="activePond.name"
+      />
     </template>
 
     <AddPondModal

@@ -15,6 +15,12 @@ const routes = [
     meta: { title: 'Autentikasi Google', layout: 'guest', guestOnly: true },
   },
   {
+    path: '/set-password',
+    name: 'set-password',
+    component: () => import('@/views/SetPasswordView.vue'),
+    meta: { title: 'Buat Kata Sandi', layout: 'guest', requiresAuth: true },
+  },
+  {
     path: '/',
     name: 'dashboard',
     component: () => import('@/views/DashboardView.vue'),
@@ -80,6 +86,14 @@ router.beforeEach(async (to) => {
       path: '/login',
       query: hadToken ? { expired: '1', redirect: to.fullPath } : { redirect: to.fullPath },
     };
+  }
+
+  if (auth.isAuthenticated && auth.needsPassword && to.path !== '/set-password') {
+    return { path: '/set-password' };
+  }
+
+  if (auth.isAuthenticated && !auth.needsPassword && to.path === '/set-password') {
+    return { path: '/' };
   }
 
   if (to.meta.guestOnly && auth.isAuthenticated) {

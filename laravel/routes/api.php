@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\CommandController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\FeedScheduleController;
 use App\Http\Controllers\Api\V1\GoogleAuthController;
+use App\Http\Controllers\Api\V1\HarvestLogController;
 use App\Http\Controllers\Api\V1\IngestController;
 use App\Http\Controllers\Api\V1\PondActivityController;
 use App\Http\Controllers\Api\V1\PondControlController;
@@ -48,6 +49,10 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/ponds/{pond}/readings/export', [PondReadingController::class, 'export']);
         Route::get('/ponds/{pond}/activity', [PondActivityController::class, 'activity']);
         Route::get('/ponds/{pond}/feed-logs', [PondActivityController::class, 'feedLogs']);
+
+        Route::get('/ponds/{pond}/harvest-logs', [HarvestLogController::class, 'index']);
+        Route::post('/ponds/{pond}/harvest-logs', [HarvestLogController::class, 'store']);
+        Route::delete('/ponds/{pond}/harvest-logs/{harvestLog}', [HarvestLogController::class, 'destroy']);
 
         Route::get('/ponds/{pond}/actuators', [PondControlController::class, 'actuators']);
         Route::patch('/ponds/{pond}/actuators/{type}', [PondControlController::class, 'updateActuator']);

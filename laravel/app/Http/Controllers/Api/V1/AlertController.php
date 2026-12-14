@@ -126,9 +126,9 @@ class AlertController extends Controller
         ]);
 
         $user = $request->user();
-        $days = (int) ($validated['days'] ?? 7);
+        $days = (int) ($validated['days'] ?? 0);
 
-        $query = Alert::query()->where('is_read', true);
+        $query = Alert::query();
 
         if ($days > 0) {
             $query->where('opened_at', '<', now()->subDays($days));

@@ -285,7 +285,7 @@ async function handleDeleteAlert(alert) {
 
 async function handleClearOld() {
   if (clearingOld.value) return;
-  if (!window.confirm('Hapus semua notifikasi yang sudah dibaca?')) {
+  if (!window.confirm('Hapus semua notifikasi (termasuk yang belum dibaca)?')) {
     return;
   }
 
@@ -305,6 +305,7 @@ async function handleClearOld() {
     clearingOld.value = false;
   }
 }
+
 
 function navigateToContext(alert, path) {
   if (alert?.pond_id) {

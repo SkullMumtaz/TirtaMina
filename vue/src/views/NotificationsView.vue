@@ -61,6 +61,9 @@ const error = ref('');
 const actionError = ref('');
 const markingAll = ref(false);
 const markingIds = ref(new Set());
+const clearingOld = ref(false);
+const deletingIds = ref(new Set());
+
 
 let debounceTimer = null;
 let fetchAbort = null;
@@ -251,6 +254,58 @@ async function handleMarkAllRead() {
   }
 }
 
+async function handleDeleteAlert(alert) {
+  if (!alert || deletingIds.value.has(alert.id)) return;
+  if (!window.confirm('Hapus notifikasi ini?')) return;
+
+  actionError.value = '';
+  const nextSet = new Set(deletingIds.value);
+  nextSet.add(alert.id);
+  deletingIds.value = nextSet;
+
+  try {
+    await alertsApi.remove(alert.id);
+    alerts.value = alerts.value.filter((a) => a.id !== alert.id);
+
+    if (meta.value && typeof meta.value.total === 'number') {
+      meta.value.total = Math.max(0, meta.value.total - 1);
+    }
+    if (!alert.is_read) {
+      scopeUnreadCount.value = Math.max(0, scopeUnreadCount.value - 1);
+      alertsStore.decrementUnread(1);
+    }
+  } catch (err) {
+    actionError.value = err?.message || 'Gagal menghapus notifikasi.';
+  } finally {
+    const cleaned = new Set(deletingIds.value);
+    cleaned.delete(alert.id);
+    deletingIds.value = cleaned;
+  }
+}
+
+async function handleClearOld() {
+  if (clearingOld.value) return;
+  if (!window.confirm('Hapus semua notifikasi yang sudah dibaca?')) {
+    return;
+  }
+
+  clearingOld.value = true;
+  actionError.value = '';
+
+  try {
+    const params = { days: 0 };
+    if (pondFilter.value) params.pond_id = Number(pondFilter.value);
+
+    await alertsApi.clearOld(params);
+    page.value = 1;
+    await fetchAlerts();
+  } catch (err) {
+    actionError.value = err?.message || 'Gagal membersihkan notifikasi.';
+  } finally {
+    clearingOld.value = false;
+  }
+}
+
 function navigateToContext(alert, path) {
   if (alert?.pond_id) {
     pondStore.selectPond(alert.pond_id);
@@ -317,11 +372,12 @@ onUnmounted(() => {
         <AppButton
           variant="secondary"
           size="sm"
-          :disabled="loading"
-          @click="fetchAlerts"
+          :loading="clearingOld"
+          :disabled="loading || !alerts.length"
+          @click="handleClearOld"
         >
-          <AppIcon name="refresh" :size="16" :class="loading ? 'animate-spin' : ''" />
-          <span>Segarkan</span>
+          <AppIcon name="delete_sweep" :size="16" />
+          <span>Bersihkan Notifikasi</span>
         </AppButton>
 
         <AppButton
@@ -582,11 +638,22 @@ onUnmounted(() => {
                   <span>Lihat Dashboard</span>
                   <AppIcon name="chevron_right" :size="15" />
                 </button>
+
+                <button
+                  type="button"
+                  :disabled="deletingIds.has(alert.id)"
+                  class="min-h-[44px] md:min-h-[36px] inline-flex items-center gap-1 text-label-sm font-semibold text-danger hover:underline disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-danger rounded px-1"
+                  @click="handleDeleteAlert(alert)"
+                >
+                  <AppIcon name="delete" :size="15" />
+                  <span>Hapus</span>
+                </button>
               </div>
             </div>
           </article>
         </div>
       </section>
+
 
       <!-- Pagination -->
       <AppCard

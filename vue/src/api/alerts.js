@@ -12,4 +12,12 @@ export const alertsApi = {
   markAllRead(pondId = null, options = {}) {
     return http.post('/alerts/read-all', pondId ? { pond_id: pondId } : {}, options);
   },
+
+  remove(alertId, options = {}) {
+    return http.delete(`/alerts/${alertId}`, options);
+  },
+
+  clearOld(params = {}, options = {}) {
+    return http.delete(`/alerts${buildQuery(params)}`, options);
+  },
 };

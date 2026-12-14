@@ -102,4 +102,53 @@ class AlertController extends Controller
 
         return response()->json(['updated' => $updated]);
     }
+
+    public function destroy(Alert $alert): JsonResponse
+    {
+        if (! $alert->pond) {
+            abort(404);
+        }
+
+        $this->authorize('view', $alert->pond);
+
+        $alert->delete();
+
+        return response()->json([
+            'deleted' => true,
+        ]);
+    }
+
+    public function clearOld(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'pond_id' => ['nullable', 'integer', 'exists:ponds,id'],
+            'days' => ['nullable', 'integer', 'min:0', 'max:365'],
+        ]);
+
+        $user = $request->user();
+        $days = (int) ($validated['days'] ?? 7);
+
+        $query = Alert::query()->where('is_read', true);
+
+        if ($days > 0) {
+            $query->where('opened_at', '<', now()->subDays($days));
+        }
+
+        if (! $user->isAdmin()) {
+            $accessiblePondIds = Pond::query()->accessibleBy($user)->pluck('ponds.id');
+            $query->whereIn('pond_id', $accessiblePondIds);
+        }
+
+        if (isset($validated['pond_id'])) {
+            $pond = Pond::query()->findOrFail($validated['pond_id']);
+            $this->authorize('view', $pond);
+            $query->where('pond_id', $pond->id);
+        }
+
+        $deleted = $query->delete();
+
+        return response()->json([
+            'deleted' => $deleted,
+        ]);
+    }
 }

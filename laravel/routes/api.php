@@ -72,6 +72,8 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/alerts', [AlertController::class, 'index']);
         Route::patch('/alerts/{alert}/read', [AlertController::class, 'markRead']);
         Route::post('/alerts/read-all', [AlertController::class, 'markAllRead']);
+        Route::delete('/alerts/{alert}', [AlertController::class, 'destroy']);
+        Route::delete('/alerts', [AlertController::class, 'clearOld']);
 
         Route::get('/species', [SpeciesController::class, 'index']);
         Route::get('/species/{species}/thresholds', [SpeciesController::class, 'thresholds']);

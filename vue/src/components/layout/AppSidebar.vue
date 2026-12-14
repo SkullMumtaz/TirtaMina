@@ -15,6 +15,7 @@ const navItems = computed(() => [
   { to: '/kolam', label: 'Kolam', icon: 'water' },
   { to: '/kontrol', label: 'Kontrol', icon: 'tune' },
   { to: '/pakan', label: 'Pakan', icon: 'restaurant' },
+  { to: '/panen', label: 'Catatan Panen', icon: 'inventory_2' },
   { to: '/riwayat', label: 'Riwayat', icon: 'history' },
   {
     to: '/notifikasi',

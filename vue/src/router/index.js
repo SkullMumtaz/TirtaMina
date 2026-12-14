@@ -45,6 +45,12 @@ const routes = [
     meta: { title: 'Jadwal & Pakan', requiresAuth: true },
   },
   {
+    path: '/panen',
+    name: 'harvest',
+    component: () => import('@/views/HarvestView.vue'),
+    meta: { title: 'Catatan Panen', requiresAuth: true },
+  },
+  {
     path: '/riwayat',
     name: 'history',
     component: () => import('@/views/HistoryView.vue'),

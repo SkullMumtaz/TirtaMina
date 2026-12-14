@@ -19,7 +19,7 @@ const primaryItems = [
   { to: '/riwayat', label: 'Riwayat', icon: 'history' },
 ];
 
-const moreActive = () => ['/kolam', '/notifikasi', '/pengaturan'].includes(route.path);
+const moreActive = () => ['/kolam', '/panen', '/notifikasi', '/pengaturan'].includes(route.path);
 
 function go(path) {
   moreOpen.value = false;
@@ -81,6 +81,15 @@ async function handleLogout() {
       >
         <AppIcon name="water" :size="20" class="text-primary" />
         <span>Detail Kolam</span>
+      </button>
+
+      <button
+        type="button"
+        class="w-full min-h-[44px] flex items-center gap-3 px-4 py-2.5 rounded-md text-left text-body-md font-medium hover:bg-surface-container-low"
+        @click="go('/panen')"
+      >
+        <AppIcon name="inventory_2" :size="20" class="text-primary" />
+        <span>Catatan Panen</span>
       </button>
 
       <button

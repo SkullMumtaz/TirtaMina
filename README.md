@@ -7,7 +7,7 @@ Evta Fernanda]
 
 ## Stack
 
-- **Backend (`laravel/`)**: Laravel (PHP), MySQL/MariaDB, Laravel Sanctum (SPA token auth), database queue + scheduler
+- **Backend (`laravel/`)**: Laravel (PHP), SQLite for local development (MySQL/MariaDB supported for deployment), Laravel Sanctum (SPA token auth), database queue + scheduler
 - **Frontend (`vue/`)**: Vue 3, Vite, Tailwind CSS, Pinia, Vue Router, Chart.js (`vue-chartjs`)
 - **Infra (`infra/`)**: Mosquitto (MQTT broker), Node-RED (MQTT ↔ Laravel HTTP bridge), Nginx, systemd/Supervisor
 - **Firmware (`firmware/`)**: ESP32 (PlatformIO + Arduino framework) with pH, DS18B20, DHT22, JSN-SR04T sensors, heater/filter relays, and feeder servo
@@ -23,15 +23,16 @@ Evta Fernanda]
 
 ## Running Each Part
 
-> Apps are not scaffolded yet; commands below apply once each component is initialized.
-
 ### Backend (`laravel/`)
+
+SQLite is used for local development, so MySQL does not need to be installed. The database file is created by the commands below.
 
 ```bash
 cd laravel
 cp .env.example .env
 composer install
 php artisan key:generate
+touch database/database.sqlite
 php artisan migrate --seed
 php artisan serve
 ```

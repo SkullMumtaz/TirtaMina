@@ -36,6 +36,11 @@ const props = defineProps({
     default: '24h',
     validator: (v) => ['1h', '24h', '7d'].includes(v),
   },
+  interval: {
+    type: String,
+    default: '15m',
+    validator: (v) => ['1m', '5m', '15m', '30m', '60m'].includes(v),
+  },
   pondName: { type: String, default: '' },
   speciesName: { type: String, default: '' },
   thresholds: { type: Object, default: () => ({}) },
@@ -43,7 +48,7 @@ const props = defineProps({
   error: { type: String, default: '' },
 });
 
-const emit = defineEmits(['update:range', 'retry']);
+const emit = defineEmits(['update:range', 'update:interval', 'retry']);
 
 const bandMetric = ref('ph'); // 'ph' | 'water_temp_c'
 
@@ -51,6 +56,14 @@ const TIMEFRAMES = [
   { key: '1h', label: '1 Jam' },
   { key: '24h', label: '24 Jam' },
   { key: '7d', label: '7 Hari' },
+];
+
+const INTERVALS = [
+  { key: '1m', label: '1 menit – Pemantauan intensif' },
+  { key: '5m', label: '5 menit – Pemantauan cepat' },
+  { key: '15m', label: '15 menit – Default (Standar)' },
+  { key: '30m', label: '30 menit – Hemat daya' },
+  { key: '60m', label: '60 menit – Sangat hemat daya' },
 ];
 
 const idealBandPlugin = {
@@ -140,6 +153,9 @@ const periodSummary = computed(() => {
 
 const rangeLabel = computed(
   () => TIMEFRAMES.find((t) => t.key === props.range)?.label || '24 Jam',
+);
+const intervalLabel = computed(
+  () => INTERVALS.find((item) => item.key === props.interval)?.label || INTERVALS[2].label,
 );
 
 const chartData = computed(() => {
@@ -334,6 +350,21 @@ const chartOptions = computed(() => {
       </div>
     </div>
 
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
+      <label class="block text-label-sm font-semibold text-on-surface">
+        Interval rata-rata
+        <select
+          :value="interval"
+          class="block mt-1 min-h-[44px] w-full sm:w-auto rounded-lg border-outline-variant bg-surface-container-lowest text-on-surface text-body-sm focus:border-primary focus:ring-primary"
+          @change="emit('update:interval', $event.target.value)"
+        >
+          <option v-for="option in INTERVALS" :key="option.key" :value="option.key">
+            {{ option.label }}
+          </option>
+        </select>
+      </label>
+    </div>
+
     <div v-if="loading && !readings.length" class="py-6">
       <AppSkeleton :lines="5" height-class="h-8" />
     </div>
@@ -413,7 +444,7 @@ const chartOptions = computed(() => {
       </div>
 
       <div class="text-on-surface-variant tnum">
-        Rata-rata {{ rangeLabel }}:
+        Rata-rata {{ rangeLabel }} · {{ intervalLabel }}:
         <span class="font-semibold text-on-surface">pH {{ periodSummary.avgPh }}</span>
         •
         <span class="font-semibold text-on-surface">Suhu {{ periodSummary.avgTemp }}°C</span>

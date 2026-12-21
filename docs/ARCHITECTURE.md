@@ -77,7 +77,7 @@ POST /auth/login | POST /auth/logout | GET /auth/me
 GET  /auth/google/redirect | GET /auth/google/callback | POST /auth/google/exchange
 GET  /ponds | GET /ponds/{id} | PATCH /ponds/{id}
 GET  /ponds/{id}/latest          # reading + per-metric status + actuators + device online + unread alert count
-GET  /ponds/{id}/readings?from&to&interval=raw|hour|day&metrics=ph,water_temp_c
+GET  /ponds/{id}/readings?from&to&interval=raw|hour|day|1m|5m|15m|30m|60m&metrics=ph,water_temp_c
 GET  /ponds/{id}/readings/export # CSV stream
 GET  /ponds/{id}/actuators | PATCH /ponds/{id}/actuators/{heater|filter}   # mode/settings
 POST /ponds/{id}/actuators/{heater|filter}/command   {action:on|off|auto}
@@ -94,6 +94,8 @@ GET|POST /users | PATCH|DELETE /users/{id}                (admin)
 POST /ingest/telemetry | /ingest/events | /ingest/acks | /ingest/status
 ```
 Errors: JSON `{message, errors?}`; 401/403/422/429 handled by the frontend.
+
+Minute intervals return averages aligned to UTC interval boundaries. The dashboard defaults to 15-minute averages and retains 1-hour, 24-hour, and 7-day chart ranges.
 
 ### Status evaluation
 `StatusEvaluator(metric, value, thresholds)` → `normal|warning|danger|unknown`. `unknown` for null/invalid. Ingest: validate ranges (pH 0–14, water_temp −5–60, humidity 0–100, level ≥ 0) → store → evaluate → alerts → update `devices.last_seen_at`.

@@ -160,6 +160,44 @@ class ReadApiTest extends TestCase
             ->assertJsonPath('data.0.sample_count', 20);
     }
 
+    public function test_readings_returns_averages_for_selected_minute_intervals(): void
+    {
+        ['p1' => $p1, 'operator' => $operator] = $this->seedTwoPonds();
+
+        Reading::factory()->create([
+            'pond_id' => $p1->id,
+            'ph' => 7.0,
+            'water_temp_c' => 28.0,
+            'recorded_at' => '2026-11-14 08:01:00',
+        ]);
+        Reading::factory()->create([
+            'pond_id' => $p1->id,
+            'ph' => 8.0,
+            'water_temp_c' => null,
+            'recorded_at' => '2026-11-14 08:14:00',
+        ]);
+        Reading::factory()->create([
+            'pond_id' => $p1->id,
+            'ph' => 9.0,
+            'water_temp_c' => 30.0,
+            'recorded_at' => '2026-11-14 08:15:00',
+        ]);
+
+        $from = urlencode('2026-11-14T08:00:00Z');
+        $to = urlencode('2026-11-14T08:30:00Z');
+
+        $this->actingAs($operator, 'sanctum')
+            ->getJson("/api/v1/ponds/{$p1->id}/readings?interval=15m&metrics=ph,water_temp_c&from={$from}&to={$to}")
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('meta.interval', '15m')
+            ->assertJsonPath('data.0.ph', 7.5)
+            ->assertJsonPath('data.0.water_temp_c', 28)
+            ->assertJsonPath('data.0.sample_count', 2)
+            ->assertJsonPath('data.1.ph', 9)
+            ->assertJsonPath('data.1.sample_count', 1);
+    }
+
     public function test_readings_export_streams_csv_with_utc_and_wib_columns(): void
     {
         ['p1' => $p1, 'operator' => $operator] = $this->seedTwoPonds();

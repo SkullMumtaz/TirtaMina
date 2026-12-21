@@ -51,7 +51,7 @@ Tidak ada: sensor DO, aerator, katup kuras, sensor level pakan, RS485/Modbus. No
 **Dashboard & Kolam**
 - FR-3 Pilih kolam (Nila/Gurami); tampil pH, suhu air, suhu udara, kelembapan, tinggi air dengan chip status Normal/Waspada/Bahaya + rentang ideal.
 - FR-4 Data diperbarui otomatis (polling ±10 dtk); tampil "terakhir update" dan status perangkat online/offline.
-- FR-5 Grafik tren pH + suhu air (1 jam / 24 jam / 7 hari) dengan pita rentang ideal.
+- FR-5 Grafik tren pH + suhu air (1 jam / 24 jam / 7 hari) dengan pita rentang ideal dan interval rata-rata yang dapat dipilih (1/5/15/30/60 menit; default 15 menit).
 - FR-6 Halaman Kolam: profil spesies aktif, ambang, grafik per sensor, status aktuator.
 
 **Kontrol**

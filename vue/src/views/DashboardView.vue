@@ -29,6 +29,7 @@ const pondStore = usePondStore();
 const alertsStore = useAlertsStore();
 
 const chartRange = ref('24h');
+const chartInterval = ref('15m');
 const chartReadings = ref([]);
 const sparklineReadings = ref([]);
 const recentAlerts = ref([]);
@@ -154,13 +155,12 @@ function getRangeParams(range) {
   return {
     from: from.toISOString(),
     to: to.toISOString(),
-    interval: range === '1h' ? 'raw' : 'hour',
   };
 }
 
 let readingsSeq = 0;
 
-async function fetchChartAndSparkline(pondId, range, signal) {
+async function fetchChartAndSparkline(pondId, range, interval, signal) {
   if (!pondId) return;
   const seq = ++readingsSeq;
   const showSpinner = !chartReadings.value.length;
@@ -168,48 +168,27 @@ async function fetchChartAndSparkline(pondId, range, signal) {
   readingsError.value = '';
 
   try {
-    const { from, to, interval } = getRangeParams(range);
-
-    if (range === '1h') {
-      const res = await pondsApi.getReadings(
-        pondId,
-        { from, to, interval: 'raw', metrics: ALL_METRICS, limit: 180 },
-        { signal },
-      );
-      if (seq !== readingsSeq || activePondId.value !== pondId) return;
-      const rows = res.data || [];
-      chartReadings.value = rows;
-      sparklineReadings.value = rows.slice(-24);
-      return;
-    }
-
+    const { from, to } = getRangeParams(range);
+    const intervalMinutes = Number.parseInt(interval, 10);
+    const rangeMinutes = { '1h': 60, '24h': 24 * 60, '7d': 7 * 24 * 60 }[range] || 24 * 60;
     const [chartRes, sparkRes] = await Promise.all([
       pondsApi.getReadings(
         pondId,
-        { from, to, interval, metrics: 'ph,water_temp_c', limit: 200 },
+        {
+          from,
+          to,
+          interval,
+          metrics: 'ph,water_temp_c',
+          limit: Math.min(10081, Math.ceil(rangeMinutes / intervalMinutes) + 2),
+        },
         { signal },
       ),
-      pondsApi.getReadings(
-        pondId,
-        { interval: 'raw', metrics: ALL_METRICS, limit: 24 },
-        { signal },
-      ),
+      pondsApi.getReadings(pondId, { interval: 'raw', metrics: ALL_METRICS, limit: 24 }, { signal }),
     ]);
 
     if (seq !== readingsSeq || activePondId.value !== pondId) return;
 
-    let chartRows = chartRes.data || [];
-    if (range === '24h' && chartRows.length === 0) {
-      const rawFallback = await pondsApi.getReadings(
-        pondId,
-        { from, to, interval: 'raw', metrics: 'ph,water_temp_c', limit: 500 },
-        { signal },
-      );
-      if (seq !== readingsSeq || activePondId.value !== pondId) return;
-      chartRows = rawFallback.data || [];
-    }
-
-    chartReadings.value = chartRows;
+    chartReadings.value = chartRes.data || [];
     sparklineReadings.value = sparkRes.data || [];
   } catch (err) {
     if (err?.name === 'AbortError' || seq !== readingsSeq) return;
@@ -256,7 +235,7 @@ async function pollDashboard(signal) {
 
   await Promise.allSettled([
     latestPromise,
-    fetchChartAndSparkline(pondId, chartRange.value, signal),
+    fetchChartAndSparkline(pondId, chartRange.value, chartInterval.value, signal),
     fetchRecentAlerts(pondId, signal),
   ]);
 
@@ -288,7 +267,13 @@ watch(
 watch(chartRange, (newRange) => {
   if (!activePondId.value) return;
   chartReadings.value = [];
-  fetchChartAndSparkline(activePondId.value, newRange);
+  fetchChartAndSparkline(activePondId.value, newRange, chartInterval.value);
+});
+
+watch(chartInterval, (newInterval) => {
+  if (!activePondId.value) return;
+  chartReadings.value = [];
+  fetchChartAndSparkline(activePondId.value, chartRange.value, newInterval);
 });
 
 function retryDashboard() {
@@ -576,13 +561,14 @@ function alertStyle(severity) {
       <!-- Section 2: Trend Chart (pH + Suhu Air) -->
       <TrendChart
         v-model:range="chartRange"
+        v-model:interval="chartInterval"
         :readings="chartReadings"
         :pond-name="activePond.name"
         :species-name="activePond.species?.name"
         :thresholds="thresholds"
         :loading="readingsLoading"
         :error="readingsError"
-        @retry="fetchChartAndSparkline(activePond.id, chartRange)"
+        @retry="fetchChartAndSparkline(activePond.id, chartRange, chartInterval)"
       />
 
       <!-- Section 3 & 4: Actuator Summary + Recent Alerts -->

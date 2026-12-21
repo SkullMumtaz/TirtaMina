@@ -23,6 +23,8 @@ class PondReadingController extends Controller
 
     private const MAX_LIMIT = 1000;
 
+    private const MAX_INTERVAL_BUCKETS = 10081;
+
     public function index(Request $request, Pond $pond): JsonResponse
     {
         $this->authorize('view', $pond);
@@ -30,14 +32,19 @@ class PondReadingController extends Controller
         $validated = $request->validate([
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date', ...($request->filled('from') ? ['after_or_equal:from'] : [])],
-            'interval' => ['nullable', Rule::in(['raw', 'hour', 'day'])],
+            'interval' => ['nullable', Rule::in(['raw', 'hour', 'day', '1m', '5m', '15m', '30m', '60m'])],
             'metrics' => ['nullable', 'string'],
-            'limit' => ['nullable', 'integer', 'min:1', 'max:'.self::MAX_LIMIT],
+            'limit' => ['nullable', 'integer', 'min:1', 'max:'.self::MAX_INTERVAL_BUCKETS],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
         $metrics = $this->parseMetrics($validated['metrics'] ?? null);
         $interval = $validated['interval'] ?? 'raw';
+        if ($interval === 'raw' && (int) ($validated['limit'] ?? self::DEFAULT_LIMIT) > self::MAX_LIMIT) {
+            throw ValidationException::withMessages([
+                'limit' => ['Batas data mentah adalah '.self::MAX_LIMIT.' pembacaan.'],
+            ]);
+        }
         $to = isset($validated['to']) ? Carbon::parse($validated['to'])->utc() : now()->utc();
         $from = isset($validated['from']) ? Carbon::parse($validated['from'])->utc() : $to->copy()->subHours(24);
         $limit = (int) ($validated['limit'] ?? self::DEFAULT_LIMIT);
@@ -98,6 +105,59 @@ class PondReadingController extends Controller
                 'data' => $series,
                 'meta' => [
                     'interval' => 'raw',
+                    'from' => $from->toIso8601String(),
+                    'to' => $to->toIso8601String(),
+                    'limit' => $limit,
+                    'truncated' => $truncated,
+                ],
+            ]);
+        }
+
+        if (in_array($interval, ['1m', '5m', '15m', '30m', '60m'], true)) {
+            $bucketSeconds = (int) $interval * 60;
+            $rows = Reading::query()
+                ->where('pond_id', $pond->id)
+                ->whereBetween('recorded_at', [$from, $to])
+                ->select(array_merge(['recorded_at'], $metrics))
+                ->orderBy('recorded_at')
+                ->get();
+
+            $buckets = [];
+            foreach ($rows as $row) {
+                $bucketTimestamp = intdiv($row->recorded_at->getTimestamp(), $bucketSeconds) * $bucketSeconds;
+                $buckets[$bucketTimestamp] ??= [
+                    'values' => array_fill_keys($metrics, []),
+                    'sample_count' => 0,
+                ];
+                $buckets[$bucketTimestamp]['sample_count']++;
+                foreach ($metrics as $metric) {
+                    if ($row->{$metric} !== null) {
+                        $buckets[$bucketTimestamp]['values'][$metric][] = (float) $row->{$metric};
+                    }
+                }
+            }
+
+            $truncated = count($buckets) > $limit;
+            $series = array_slice($buckets, 0, $limit, true);
+            $series = collect($series)->map(function (array $bucket, int $timestamp) use ($metrics): array {
+                $item = [
+                    'recorded_at' => Carbon::createFromTimestampUTC($timestamp)->toIso8601String(),
+                    'sample_count' => $bucket['sample_count'],
+                ];
+                foreach ($metrics as $metric) {
+                    $values = $bucket['values'][$metric];
+                    $item[$metric] = count($values)
+                        ? round(array_sum($values) / count($values), 4)
+                        : null;
+                }
+
+                return $item;
+            })->values();
+
+            return response()->json([
+                'data' => $series,
+                'meta' => [
+                    'interval' => $interval,
                     'from' => $from->toIso8601String(),
                     'to' => $to->toIso8601String(),
                     'limit' => $limit,

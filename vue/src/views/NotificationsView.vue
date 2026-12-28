@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import { alertsApi } from '@/api/alerts';
 import { useAlertsStore } from '@/stores/alerts';
 import { usePondStore } from '@/stores/pond';
+import { usePolling } from '@/composables/usePolling';
 import {
   formatRelativeTime,
   formatWibDateTime,
@@ -58,6 +59,7 @@ const meta = ref(null);
 const scopeUnreadCount = ref(0);
 const loading = ref(false);
 const error = ref('');
+const refreshError = ref('');
 const actionError = ref('');
 const markingAll = ref(false);
 const markingIds = ref(new Set());
@@ -159,17 +161,29 @@ async function syncTopBarUnread(signal) {
   }
 }
 
-async function fetchAlerts() {
+async function fetchAlerts({ signal: externalSignal, silent = false } = {}) {
   clearDebounce();
   abortInFlight();
 
-  fetchAbort = new AbortController();
-  const signal = fetchAbort.signal;
+  const controller = new AbortController();
+  fetchAbort = controller;
+  const signal = controller.signal;
+  const abortWithExternalSignal = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort();
+    } else {
+      externalSignal.addEventListener('abort', abortWithExternalSignal, { once: true });
+    }
+  }
   const seq = ++fetchSeq;
 
-  loading.value = true;
-  error.value = '';
-  actionError.value = '';
+  if (!silent) {
+    loading.value = true;
+    error.value = '';
+    refreshError.value = '';
+    actionError.value = '';
+  }
 
   try {
     const params = {
@@ -186,6 +200,8 @@ async function fetchAlerts() {
 
     alerts.value = res.data || [];
     meta.value = res.meta || null;
+    error.value = '';
+    refreshError.value = '';
 
     if (typeof res.meta?.unread_count === 'number') {
       scopeUnreadCount.value = res.meta.unread_count;
@@ -193,13 +209,27 @@ async function fetchAlerts() {
     }
   } catch (err) {
     if (err?.name === 'AbortError' || seq !== fetchSeq) return;
+    if (silent) {
+      refreshError.value = 'Pembaruan otomatis gagal. Sistem akan mencoba kembali.';
+      if (!alerts.value.length) {
+        error.value = err?.message || 'Gagal memuat daftar notifikasi.';
+      }
+      throw err;
+    }
     error.value = err?.message || 'Gagal memuat daftar notifikasi.';
   } finally {
+    externalSignal?.removeEventListener('abort', abortWithExternalSignal);
     if (seq === fetchSeq) {
       loading.value = false;
+      fetchAbort = null;
     }
   }
 }
+
+const alertsPolling = usePolling(
+  (signal) => fetchAlerts({ signal, silent: true }),
+  { intervalMs: 10000, maxBackoffMs: 60000 },
+);
 
 async function handleMarkRead(alert) {
   if (!alert || alert.is_read || markingIds.value.has(alert.id)) return;
@@ -348,11 +378,13 @@ function formatMetricBadge(alert) {
 
 onMounted(() => {
   fetchAlerts();
+  alertsPolling.start(false);
 });
 
 onUnmounted(() => {
   clearDebounce();
   abortInFlight();
+  alertsPolling.stop();
 });
 </script>
 
@@ -504,6 +536,7 @@ onUnmounted(() => {
       </div>
     </AppCard>
 
+    <p v-if="refreshError" class="text-label-sm text-on-surface-variant">{{ refreshError }}</p>
     <p v-if="actionError" class="text-body-sm text-danger font-medium">{{ actionError }}</p>
 
     <!-- Loading -->

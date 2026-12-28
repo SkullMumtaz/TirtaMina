@@ -1,7 +1,6 @@
 import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { pondsApi } from '@/api/ponds';
-import { useAlertsStore } from './alerts';
 
 const POND_STORAGE_KEY = 'tm_pond_id';
 
@@ -77,10 +76,6 @@ export const usePondStore = defineStore('pond', () => {
       const data = await pondsApi.getLatest(pondId, options);
       if (selectedPond.value?.id === pondId || !selectedPond.value) {
         latest.value = data;
-        const alertsStore = useAlertsStore();
-        if (typeof data.unread_alerts_count === 'number') {
-          alertsStore.setUnreadCount(data.unread_alerts_count);
-        }
       }
       return data;
     } finally {

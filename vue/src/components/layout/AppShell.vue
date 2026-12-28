@@ -2,16 +2,26 @@
 import { onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { usePondStore } from '@/stores/pond';
+import { useAlertsStore } from '@/stores/alerts';
+import { usePolling } from '@/composables/usePolling';
 import AppSidebar from './AppSidebar.vue';
 import AppTopBar from './AppTopBar.vue';
 import AppBottomNav from './AppBottomNav.vue';
 
 const auth = useAuthStore();
 const pondStore = usePondStore();
+const alertsStore = useAlertsStore();
+const alertCountPolling = usePolling(
+  (signal) => alertsStore.fetchUnreadCount({ signal }),
+  { intervalMs: 30000, maxBackoffMs: 60000 },
+);
 
 onMounted(() => {
   if (auth.isAuthenticated && !pondStore.ponds.length && !pondStore.loadingPonds) {
     pondStore.fetchPonds().catch(() => {});
+  }
+  if (auth.isAuthenticated) {
+    alertCountPolling.start();
   }
 });
 </script>

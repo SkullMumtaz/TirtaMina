@@ -296,12 +296,12 @@ async function handleMarkAllRead() {
   if (!activePondId.value || markingAllRead.value) return;
   markingAllRead.value = true;
   try {
-    await alertsApi.markAllRead(activePondId.value);
+    const result = await alertsApi.markAllRead(activePondId.value);
     recentAlerts.value = recentAlerts.value.map((a) => ({ ...a, is_read: true }));
     if (latest.value) {
       latest.value.unread_alerts_count = 0;
     }
-    alertsStore.setUnreadCount(0);
+    alertsStore.decrementUnread(result.updated);
   } finally {
     markingAllRead.value = false;
   }

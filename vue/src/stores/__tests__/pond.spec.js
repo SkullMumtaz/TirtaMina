@@ -35,7 +35,7 @@ describe('usePondStore', () => {
     expect(localStorage.getItem('tm_pond_id')).toBe('10');
   });
 
-  it('persists pond selection and syncs unread alert count on fetchLatest', async () => {
+  it('persists pond selection without replacing the global unread count with one pond count', async () => {
     mockPondsApi.list.mockResolvedValueOnce({
       data: [
         { id: 1, name: 'Kolam Nila 1' },
@@ -45,6 +45,7 @@ describe('usePondStore', () => {
 
     const pondStore = usePondStore();
     const alertsStore = useAlertsStore();
+    alertsStore.setUnreadCount(8);
     await pondStore.fetchPonds();
 
     pondStore.selectPond(2);
@@ -59,7 +60,7 @@ describe('usePondStore', () => {
 
     await pondStore.fetchLatest(2);
     expect(pondStore.latest?.reading.ph).toBe(7.1);
-    expect(alertsStore.unreadCount).toBe(5);
+    expect(alertsStore.unreadCount).toBe(8);
   });
 
   it('updates pond metadata in both ponds list and latest state', async () => {
